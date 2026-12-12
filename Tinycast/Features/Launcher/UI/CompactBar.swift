@@ -159,7 +159,7 @@ struct CompactBar: View {
     ) -> some View {
         let isCustomAsset = NSImage(systemSymbolName: command.sfSymbol, accessibilityDescription: nil) == nil
         let glyphSize = metrics.scaled(Theme.Typography.headerIconSize) * (isCustomAsset ? 1.24 : 1)
-        SymbolImage(
+        return SymbolImage(
             name: command.sfSymbol, size: glyphSize,
             monochrome: selection == command
         )
