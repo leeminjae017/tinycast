@@ -27,6 +27,7 @@ struct RootPaletteView: View {
     @Environment(ExtensionManager.self) private var extensions
     @Environment(AppSettings.self) private var settings
     @Environment(\.metrics) private var metrics
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
     @FocusState private var searchFocused: Bool
     /// Kept apart from the search field's own focus. See docs/features/palette.md.
@@ -359,14 +360,18 @@ struct RootPaletteView: View {
                             }
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                             .background {
-                                LinearGradient(
-                                    colors: [
-                                        Color.black.opacity(0.36),
-                                        Color.black.opacity(0.26)
-                                    ],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
+                                if colorScheme == .dark {
+                                    LinearGradient(
+                                        colors: [
+                                            Color.black.opacity(0.36),
+                                            Color.black.opacity(0.26)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                } else {
+                                    Theme.Colors.panelScrim
+                                }
                             }
                             .background {
                                 Color.clear.glassEffect(.regular, in: panelShape)
@@ -401,16 +406,18 @@ struct RootPaletteView: View {
                     if !isDetachedBar {
                         ZStack(alignment: .top) {
                             Theme.Colors.panelScrim
-                            LinearGradient(
-                                colors: [
-                                    Color.black.opacity(0.26),
-                                    Color.black.opacity(0.08),
-                                    Color.clear
-                                ],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                            .frame(height: metrics.size.compactHeight + 16)
+                            if colorScheme == .dark {
+                                LinearGradient(
+                                    colors: [
+                                        Color.black.opacity(0.26),
+                                        Color.black.opacity(0.08),
+                                        Color.clear
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                                .frame(height: metrics.size.compactHeight + 16)
+                            }
                         }
                     }
                 }
@@ -523,7 +530,11 @@ struct RootPaletteView: View {
                 land(restoringSelection: true)
                 searchFocused = !screen.hidesSearchField
                 if vm.mode != .uninstall { uninstall.cancel() }
-                if vm.mode != .applications { appGrid.openFolderID = nil }
+                if vm.mode != .applications {
+                    appGrid.openFolderID = nil
+                } else {
+                    Task { await appIndex.refresh() }
+                }
                 core.paletteCoordinator.syncPaletteSize()
                 // Entering with no query is the blank screen's own request for recents.
                 if vm.mode == .fileSearch {

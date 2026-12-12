@@ -44,6 +44,7 @@ struct CompactBar: View {
     let onSettled: () -> Void
     @Environment(PaletteState.self) private var palette
     @Environment(\.metrics) private var metrics
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isRevealed = false
 
@@ -117,19 +118,22 @@ struct CompactBar: View {
     }
 
     /// The selected button stays out of the mask, so its tint reads undimmed.
+    @ViewBuilder
     private func scrim(geometry: CompactBarGeometry, revealed: Bool) -> some View {
-        LinearGradient(
-            colors: [
-                Color.black.opacity(0.64),
-                Color.black.opacity(0.42),
-                Color.black.opacity(0.24)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .mask { silhouette(geometry: geometry, revealed: revealed, sparing: selection) }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        if colorScheme == .dark {
+            LinearGradient(
+                colors: [
+                    Color.black.opacity(0.64),
+                    Color.black.opacity(0.42),
+                    Color.black.opacity(0.24)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .mask { silhouette(geometry: geometry, revealed: revealed, sparing: selection) }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 
     /// The capsule and its buttons as they move, less the one `sparing` names.

@@ -118,24 +118,27 @@ enum AppGridLayout {
             appsInFolders.formUnion(liveIDs)
         }
 
-        // Collect all grid entries (standalone apps + folders).
+        // Collect grid entries:
+        // - Browse mode (empty query): standalone apps + folders.
+        // - Search mode (non-empty query): flatten all matching apps (including those inside folders)
+        //   so they can be launched directly, plus any folder whose own name matches.
         var entries: [AppGridEntry] = []
-        for app in apps where !appsInFolders.contains(app.id) {
-            if trimmed.isEmpty || matchingIDs.contains(app.id) {
+        if trimmed.isEmpty {
+            for app in apps where !appsInFolders.contains(app.id) {
                 entries.append(.app(app.id))
             }
-        }
-        for folder in state.folders {
-            guard let live = folderByID[folder.id] else { continue }
-            if trimmed.isEmpty {
+            for folder in state.folders {
+                guard let live = folderByID[folder.id] else { continue }
                 entries.append(.folder(live))
-            } else {
-                let folderMatches = FuzzyMatch.match(fuzzyQuery, candidate: live.name) != nil
-                let matchingChildren = live.appIDs.filter { matchingIDs.contains($0) }
-                if folderMatches || !matchingChildren.isEmpty {
-                    var filtered = live
-                    if !folderMatches { filtered.appIDs = matchingChildren }
-                    entries.append(.folder(filtered))
+            }
+        } else {
+            for app in matchingApps {
+                entries.append(.app(app.id))
+            }
+            for folder in state.folders {
+                guard let live = folderByID[folder.id] else { continue }
+                if FuzzyMatch.match(fuzzyQuery, candidate: live.name) != nil {
+                    entries.append(.folder(live))
                 }
             }
         }

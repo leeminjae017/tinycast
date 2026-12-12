@@ -915,7 +915,7 @@ final class AppSettings {
             defaults.string(forKey: Key.escapeKeyBehavior.rawValue).flatMap(EscapeKeyBehavior.init)
             ?? .navigateBackOrClose
         appearance =
-            defaults.string(forKey: Key.appearance.rawValue).flatMap(AppAppearance.init) ?? .system
+            defaults.string(forKey: Key.appearance.rawValue).flatMap(AppAppearance.init) ?? .dark
         language = Self.storedLanguage(in: defaults, domain: domain)
         calcNumberStyle =
             defaults.string(forKey: Key.calcNumberStyle.rawValue).flatMap(CalcNumberStyle.init)
