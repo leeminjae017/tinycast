@@ -17,7 +17,12 @@ struct AppGridView: View {
     @State private var dropTargetToken: String?
     @State private var hoveredID: String?
     @State private var folderNameDraft = ""
+    @State private var folderPage = 0
     @State private var keyboardSelectionActive = false
+
+    private let folderColumns = 5
+    private let folderRows = 3
+    private var folderPageSize: Int { folderColumns * folderRows }
 
     private var showSelectionHighlight: Bool {
         keyboardSelectionActive || !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -148,10 +153,10 @@ struct AppGridView: View {
         isDropTarget: Bool = false
     ) -> some View {
         VStack(spacing: 6) {
-            AppIconView(app: app, pointSize: 64)
-                .frame(width: 64, height: 64)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .shadow(color: .black.opacity(0.24), radius: 5, y: 3)
+            AppIconView(app: app, pointSize: 78)
+                .frame(width: 78, height: 78)
+                .frame(width: 62, height: 62)
+                .shadow(color: .black.opacity(0.26), radius: 5, y: 3)
 
             HStack(spacing: 4) {
                 if showPinBadge {
@@ -257,25 +262,31 @@ struct AppGridView: View {
         let tileID = AppGridEntry.folder(folder).id
         return VStack(spacing: 6) {
             LazyVGrid(
-                columns: [GridItem(.fixed(25), spacing: 3.5), GridItem(.fixed(25), spacing: 3.5)],
-                spacing: 3.5
+                columns: [GridItem(.fixed(22), spacing: 4), GridItem(.fixed(22), spacing: 4)],
+                spacing: 4
             ) {
-                ForEach(previewApps) { app in
-                    AppIconView(app: app, pointSize: 25)
-                        .frame(width: 25, height: 25)
-                        .clipShape(RoundedRectangle(cornerRadius: 5.5, style: .continuous))
+                ForEach(0..<4, id: \.self) { slot in
+                    if slot < previewApps.count {
+                        AppIconView(app: previewApps[slot], pointSize: 28)
+                            .frame(width: 28, height: 28)
+                            .frame(width: 22, height: 22)
+                    } else {
+                        Color.clear
+                            .frame(width: 22, height: 22)
+                    }
                 }
             }
-            .frame(width: 64, height: 64)
+            .padding(7)
+            .frame(width: 62, height: 62)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Color.white.opacity(0.14))
+                    .fill(Color.white.opacity(0.13))
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .stroke(Color.white.opacity(0.24), lineWidth: 1)
+                            .stroke(Color.white.opacity(0.20), lineWidth: 0.75)
                     )
             )
-            .shadow(color: .black.opacity(0.2), radius: 5, y: 3)
+            .shadow(color: .black.opacity(0.22), radius: 5, y: 3)
 
             Text(folder.name)
                 .font(.system(size: 11.5, weight: .regular))
@@ -315,28 +326,47 @@ struct AppGridView: View {
 
     private func folderOverlay(_ folder: AppGridFolder) -> some View {
         let folderApps = folder.appIDs.compactMap { appByID[$0] }
+        let pageCount = max(1, (folderApps.count + folderPageSize - 1) / folderPageSize)
+        let currentPage = min(max(folderPage, 0), pageCount - 1)
+        let startIndex = currentPage * folderPageSize
+        let pageApps = Array(folderApps.dropFirst(startIndex).prefix(folderPageSize))
+        let modalShape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+
         return ZStack {
-            Color.black.opacity(0.36)
+            Color.black.opacity(0.42)
                 .ignoresSafeArea()
                 .onTapGesture {
                     store.renameFolder(folder.id, to: folderNameDraft)
                     store.openFolderID = nil
                 }
 
-            VStack(spacing: 14) {
+            VStack(spacing: 12) {
                 HStack(spacing: 8) {
-                    TextField(String(localized: "Folder"), text: $folderNameDraft)
-                        .textFieldStyle(.plain)
-                        .font(.system(size: 14, weight: .semibold))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(Color.white.opacity(0.1))
-                        )
-                        .onSubmit {
-                            store.renameFolder(folder.id, to: folderNameDraft)
+                    Color.clear.frame(width: 26, height: 26)
+
+                    HStack(spacing: 8) {
+                        TextField(String(localized: "Folder"), text: $folderNameDraft)
+                            .textFieldStyle(.plain)
+                            .font(.system(size: 15, weight: .semibold))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .frame(maxWidth: 220)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(Color.white.opacity(0.09))
+                            )
+                            .onSubmit {
+                                store.renameFolder(folder.id, to: folderNameDraft)
+                            }
+
+                        if pageCount > 1 {
+                            Text("\(currentPage + 1) / \(pageCount)")
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(.secondary)
                         }
+                    }
+                    .frame(maxWidth: .infinity)
 
                     Button {
                         store.renameFolder(folder.id, to: folderNameDraft)
@@ -344,69 +374,133 @@ struct AppGridView: View {
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 11, weight: .semibold))
-                            .frame(width: 24, height: 24)
-                            .background(Circle().fill(Color.white.opacity(0.14)))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 26, height: 26)
+                            .background(Circle().fill(Color.white.opacity(0.12)))
                     }
                     .buttonStyle(.plain)
                 }
 
-                LazyVGrid(
-                    columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4),
-                    spacing: 12
-                ) {
-                    ForEach(folderApps) { app in
-                        VStack(spacing: 5) {
-                            AppIconView(app: app, pointSize: 48)
-                                .frame(width: 48, height: 48)
-                                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                HStack(spacing: 8) {
+                    if pageCount > 1 {
+                        Button {
+                            folderPage = max(0, currentPage - 1)
+                        } label: {
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 12, weight: .semibold))
+                                .frame(width: 26, height: 26)
+                                .background(Circle().fill(Color.white.opacity(0.10)))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(currentPage == 0)
+                        .opacity(currentPage == 0 ? 0.25 : 0.9)
+                    }
+
+                    LazyVGrid(
+                        columns: Array(
+                            repeating: GridItem(.flexible(minimum: 64), spacing: 6, alignment: .top),
+                            count: folderColumns),
+                        spacing: 10
+                    ) {
+                        ForEach(0..<folderPageSize, id: \.self) { slot in
+                            if slot < pageApps.count {
+                                let app = pageApps[slot]
+                                VStack(spacing: 5) {
+                                    AppIconView(app: app, pointSize: 64)
+                                        .frame(width: 64, height: 64)
+                                        .frame(width: 54, height: 54)
+                                        .shadow(color: .black.opacity(0.24), radius: 4, y: 2)
+                                    Text(app.name)
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                        .truncationMode(.tail)
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .frame(height: 78, alignment: .top)
+                                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                 .onTapGesture {
                                     store.openFolderID = nil
                                     onOpenApp(app)
                                 }
-                            Text(app.name)
-                                .font(.system(size: 11))
-                                .lineLimit(1)
-                                .truncationMode(.tail)
-                            Button(String(localized: "Remove")) {
-                                store.removeApp(app.id, fromFolder: folder.id)
-                            }
-                            .buttonStyle(.plain)
-                            .font(.system(size: 10))
-                            .foregroundStyle(.secondary)
-                        }
-                        .contextMenu {
-                            Button(String(localized: "Open")) {
-                                store.openFolderID = nil
-                                onOpenApp(app)
-                            }
-                            Button(String(localized: "Show in Finder")) {
-                                store.openFolderID = nil
-                                onShowInFinder(app)
-                            }
-                            Button(String(localized: "Remove")) {
-                                store.removeApp(app.id, fromFolder: folder.id)
-                            }
-                            if app.primaryInstallationID == nil {
-                                Divider()
-                                Button(String(localized: "Uninstall Application"), role: .destructive) {
-                                    store.openFolderID = nil
-                                    onUninstall(app)
+                                .contextMenu {
+                                    Button(String(localized: "Open")) {
+                                        store.openFolderID = nil
+                                        onOpenApp(app)
+                                    }
+                                    Button(String(localized: "Show in Finder")) {
+                                        store.openFolderID = nil
+                                        onShowInFinder(app)
+                                    }
+                                    Button(String(localized: "Remove")) {
+                                        store.removeApp(app.id, fromFolder: folder.id)
+                                    }
+                                    if app.primaryInstallationID == nil {
+                                        Divider()
+                                        Button(String(localized: "Uninstall Application"), role: .destructive) {
+                                            store.openFolderID = nil
+                                            onUninstall(app)
+                                        }
+                                    }
                                 }
+                            } else {
+                                Color.clear
+                                    .frame(height: 78)
                             }
                         }
                     }
+
+                    if pageCount > 1 {
+                        Button {
+                            folderPage = min(pageCount - 1, currentPage + 1)
+                        } label: {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 12, weight: .semibold))
+                                .frame(width: 26, height: 26)
+                                .background(Circle().fill(Color.white.opacity(0.10)))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(currentPage >= pageCount - 1)
+                        .opacity(currentPage >= pageCount - 1 ? 0.25 : 0.9)
+                    }
+                }
+
+                if pageCount > 1 {
+                    HStack(spacing: 7) {
+                        ForEach(0..<pageCount, id: \.self) { index in
+                            Button {
+                                folderPage = index
+                            } label: {
+                                Circle()
+                                    .fill(Color.white.opacity(index == currentPage ? 0.92 : 0.28))
+                                    .frame(width: index == currentPage ? 7 : 6, height: index == currentPage ? 7 : 6)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.top, 2)
                 }
             }
-            .padding(16)
-            .frame(width: 360)
-            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .stroke(Color.white.opacity(0.22), lineWidth: 1)
-            )
-            .shadow(color: .black.opacity(0.42), radius: 22, y: 12)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 16)
+            .frame(width: 520)
+            .background {
+                Color.black.opacity(0.42)
+            }
+            .background {
+                Color.clear.glassEffect(.regular, in: modalShape)
+            }
+            .clipShape(modalShape)
+            .shadow(color: .black.opacity(0.48), radius: 24, y: 12)
         }
-        .onAppear { folderNameDraft = folder.name }
+        .onAppear {
+            folderNameDraft = folder.name
+            folderPage = 0
+        }
+        .onChange(of: folderApps.count) { _, newCount in
+            let maxPage = max(0, (newCount + folderPageSize - 1) / folderPageSize - 1)
+            if folderPage > maxPage { folderPage = maxPage }
+        }
     }
 
     private func tileBackground(isSelected: Bool, isHovered: Bool, isDropTarget: Bool) -> some View {

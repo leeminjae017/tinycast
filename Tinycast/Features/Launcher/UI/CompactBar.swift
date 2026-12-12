@@ -120,9 +120,9 @@ struct CompactBar: View {
     private func scrim(geometry: CompactBarGeometry, revealed: Bool) -> some View {
         LinearGradient(
             colors: [
-                Color.black.opacity(0.76),
+                Color.black.opacity(0.64),
                 Color.black.opacity(0.42),
-                Color.black.opacity(0.14)
+                Color.black.opacity(0.24)
             ],
             startPoint: .top,
             endPoint: .bottom
@@ -157,14 +157,17 @@ struct CompactBar: View {
     private func glyph(
         _ command: CommandID, at index: Int, geometry: CompactBarGeometry, revealed: Bool
     ) -> some View {
+        let isCustomAsset = NSImage(systemSymbolName: command.sfSymbol, accessibilityDescription: nil) == nil
+        let glyphSize = metrics.scaled(Theme.Typography.headerIconSize) * (isCustomAsset ? 1.24 : 1)
         SymbolImage(
-            name: command.sfSymbol, size: metrics.scaled(Theme.Typography.headerIconSize),
+            name: command.sfSymbol, size: glyphSize,
             monochrome: selection == command
         )
         .environment(\.symbolVariants, .none)
         .foregroundStyle(
             selection == command ? Theme.Colors.compactShortcutSelectedInk : Theme.Colors.textSecondary
         )
+        .opacity(isCustomAsset && selection != command ? 0.62 : 1)
         .animation(fade(index)) {
             $0.opacity(revealed ? 1 : 0).blur(radius: revealed ? 0 : BarMotion.glyphBlur)
         }

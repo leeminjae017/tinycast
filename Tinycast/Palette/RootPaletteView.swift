@@ -361,9 +361,8 @@ struct RootPaletteView: View {
                             .background {
                                 LinearGradient(
                                     colors: [
-                                        Color.black.opacity(0.16),
-                                        Color.black.opacity(0.04),
-                                        Color.clear
+                                        Color.black.opacity(0.36),
+                                        Color.black.opacity(0.26)
                                     ],
                                     startPoint: .top,
                                     endPoint: .bottom
@@ -371,11 +370,6 @@ struct RootPaletteView: View {
                             }
                             .background {
                                 Color.clear.glassEffect(.regular, in: panelShape)
-                            }
-                            .overlay {
-                                panelShape
-                                    .strokeBorder(Color.white.opacity(0.22), lineWidth: 1)
-                                    .allowsHitTesting(false)
                             }
                             .clipShape(panelShape)
                     } else {
@@ -403,7 +397,23 @@ struct RootPaletteView: View {
                 )
                 // The window's frame is the size source, so the glass and clip stay matched.
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .background(isDetachedBar ? .clear : Theme.Colors.panelScrim)
+                .background {
+                    if !isDetachedBar {
+                        ZStack(alignment: .top) {
+                            Theme.Colors.panelScrim
+                            LinearGradient(
+                                colors: [
+                                    Color.black.opacity(0.26),
+                                    Color.black.opacity(0.08),
+                                    Color.clear
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                            .frame(height: metrics.size.compactHeight + 16)
+                        }
+                    }
+                }
                 // Square, as rounded glass feathers its edge; the clip alone cuts a crisp corner.
                 .background {
                     Color.clear.glassEffect(isDetachedBar ? .identity : .regular, in: Rectangle())
