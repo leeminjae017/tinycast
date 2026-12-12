@@ -46,6 +46,7 @@ struct AppGridView: View {
                                         tileID: item.id,
                                         isSelected: showSelectionHighlight && selection == index,
                                         showPinBadge: item.isPinned,
+                                        isSuggestedTile: !item.isPinned,
                                         flatIndex: index)
                                 }
                             }
@@ -142,37 +143,29 @@ struct AppGridView: View {
         tileID: String,
         isSelected: Bool,
         showPinBadge: Bool,
+        isSuggestedTile: Bool = false,
         flatIndex: Int,
         isDropTarget: Bool = false
     ) -> some View {
         VStack(spacing: 6) {
-            ZStack(alignment: .topTrailing) {
-                AppIconView(app: app, pointSize: 64)
-                    .frame(width: 64, height: 64)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .shadow(color: .black.opacity(0.24), radius: 5, y: 3)
+            AppIconView(app: app, pointSize: 64)
+                .frame(width: 64, height: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .shadow(color: .black.opacity(0.24), radius: 5, y: 3)
 
+            HStack(spacing: 4) {
                 if showPinBadge {
-                    ZStack {
-                        Circle()
-                            .fill(Color.black.opacity(0.66))
-                            .overlay(Circle().stroke(Color.white.opacity(0.28), lineWidth: 1))
-                        Image(systemName: "pin.fill")
-                            .font(.system(size: 8.5, weight: .semibold))
-                            .foregroundStyle(Color.white.opacity(0.92))
-                    }
-                    .frame(width: 19, height: 19)
-                    .offset(x: 4, y: -4)
-                    .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
+                    Circle()
+                        .fill(Color.white.opacity(0.65))
+                        .frame(width: 5, height: 5)
                 }
+                Text(app.name)
+                    .font(.system(size: 11.5, weight: .regular))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
             }
-
-            Text(app.name)
-                .font(.system(size: 11.5, weight: .regular))
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity)
         }
         .padding(.vertical, 6)
         .padding(.horizontal, 4)
@@ -225,6 +218,22 @@ struct AppGridView: View {
                 Label(
                     pinned ? String(localized: "Unpin") : String(localized: "Pin"),
                     systemImage: pinned ? "pin.slash" : "pin")
+            }
+
+            if isSuggestedTile {
+                Button {
+                    store.excludeFromSuggested(app.id)
+                } label: {
+                    Label(String(localized: "Exclude from Suggested"), systemImage: "eye.slash")
+                }
+            }
+
+            if store.hasExcludedSuggested {
+                Button {
+                    store.restoreExcludedSuggested()
+                } label: {
+                    Label(String(localized: "Restore Suggested Apps"), systemImage: "arrow.counterclockwise")
+                }
             }
 
             if app.primaryInstallationID == nil {

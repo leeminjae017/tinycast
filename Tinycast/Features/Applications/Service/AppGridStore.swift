@@ -31,6 +31,8 @@ final class AppGridStore {
 
     var folders: [AppGridFolder] { state.folders }
 
+    var hasExcludedSuggested: Bool { !state.excludedSuggestedIDs.isEmpty }
+
     var openFolder: AppGridFolder? {
         guard let openFolderID else { return nil }
         return state.folders.first { $0.id == openFolderID }
@@ -41,6 +43,16 @@ final class AppGridStore {
         let pinned = AppGridLayout.togglePin(appID, in: &state)
         persist()
         return pinned
+    }
+
+    func excludeFromSuggested(_ appID: String) {
+        AppGridLayout.excludeFromSuggested(appID, in: &state)
+        persist()
+    }
+
+    func restoreExcludedSuggested() {
+        AppGridLayout.restoreExcludedSuggested(in: &state)
+        persist()
     }
 
     func moveEntry(token: String, before targetToken: String, currentTokens: [String]) {

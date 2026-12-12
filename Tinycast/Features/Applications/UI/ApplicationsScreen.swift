@@ -92,6 +92,10 @@ struct ApplicationsScreen: PaletteScreen {
         let currentTokens = snap.gridEntries.map(\.orderToken)
         if let app = selectedApp(at: selection) {
             let pinned = store.isPinned(app.id)
+            let isSuggestedRow: Bool = {
+                if case .topApp(let top) = row(at: selection) { return !top.isPinned }
+                return false
+            }()
             var items: [PopoverMenuItem] = [
                 PopoverMenuItem(
                     title: String(localized: "Open"), systemImage: "arrow.up.forward.app"
@@ -102,7 +106,22 @@ struct ApplicationsScreen: PaletteScreen {
                 PopoverMenuItem(
                     title: pinned ? String(localized: "Unpin") : String(localized: "Pin"),
                     systemImage: pinned ? "pin.slash" : "pin", shortcut: "⌘."
-                ) { store.togglePin(app.id) },
+                ) { store.togglePin(app.id) }
+            ]
+            if isSuggestedRow {
+                items.append(
+                    PopoverMenuItem(
+                        title: String(localized: "Exclude from Suggested"), systemImage: "eye.slash"
+                    ) { store.excludeFromSuggested(app.id) })
+            }
+            if store.hasExcludedSuggested {
+                items.append(
+                    PopoverMenuItem(
+                        title: String(localized: "Restore Suggested Apps"),
+                        systemImage: "arrow.counterclockwise"
+                    ) { store.restoreExcludedSuggested() })
+            }
+            items.append(
                 PopoverMenuItem(
                     title: String(localized: "New Folder"), systemImage: "folder.badge.plus",
                     startsSection: true
@@ -111,8 +130,7 @@ struct ApplicationsScreen: PaletteScreen {
                         name: String(localized: "New Folder"), appIDs: [app.id],
                         replacing: app.id, currentTokens: currentTokens)
                     store.openFolderID = folder.id
-                }
-            ]
+                })
             if store.state.customOrder != nil {
                 items.append(
                     PopoverMenuItem(

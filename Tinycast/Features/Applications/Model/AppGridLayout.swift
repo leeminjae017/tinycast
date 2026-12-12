@@ -17,9 +17,31 @@ struct AppGridFolder: Identifiable, Codable, Hashable, Sendable {
 
 struct AppGridPersistedState: Codable, Equatable, Sendable {
     var pinnedIDs: [String] = []
+    var excludedSuggestedIDs: [String] = []
     var folders: [AppGridFolder] = []
     /// Nil keeps localized alphabetical order; non-nil holds app IDs and `folder:<id>` tokens.
     var customOrder: [String]?
+
+    init(
+        pinnedIDs: [String] = [],
+        excludedSuggestedIDs: [String] = [],
+        folders: [AppGridFolder] = [],
+        customOrder: [String]? = nil
+    ) {
+        self.pinnedIDs = pinnedIDs
+        self.excludedSuggestedIDs = excludedSuggestedIDs
+        self.folders = folders
+        self.customOrder = customOrder
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        pinnedIDs = try container.decodeIfPresent([String].self, forKey: .pinnedIDs) ?? []
+        excludedSuggestedIDs =
+            try container.decodeIfPresent([String].self, forKey: .excludedSuggestedIDs) ?? []
+        folders = try container.decodeIfPresent([AppGridFolder].self, forKey: .folders) ?? []
+        customOrder = try container.decodeIfPresent([String].self, forKey: .customOrder)
+    }
 }
 
 struct AppGridSourceItem: Identifiable, Hashable, Sendable {
@@ -88,8 +110,9 @@ enum AppGridLayout {
         }
 
         let remainingSlots = max(0, columns - pinnedTop.count)
+        let excludedSet = Set(state.excludedSuggestedIDs)
         let suggested = matchingApps
-            .filter { !pinnedSet.contains($0.id) }
+            .filter { !pinnedSet.contains($0.id) && !excludedSet.contains($0.id) }
             .sorted { lhs, rhs in
                 if lhs.frecency != rhs.frecency { return lhs.frecency > rhs.frecency }
                 return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
@@ -179,8 +202,20 @@ enum AppGridLayout {
             state.pinnedIDs.remove(at: index)
             return false
         }
+        state.excludedSuggestedIDs.removeAll { $0 == appID }
         state.pinnedIDs.append(appID)
         return true
+    }
+
+    static func excludeFromSuggested(_ appID: String, in state: inout AppGridPersistedState) {
+        state.pinnedIDs.removeAll { $0 == appID }
+        if !state.excludedSuggestedIDs.contains(appID) {
+            state.excludedSuggestedIDs.append(appID)
+        }
+    }
+
+    static func restoreExcludedSuggested(in state: inout AppGridPersistedState) {
+        state.excludedSuggestedIDs.removeAll()
     }
 
     static func moveEntry(
