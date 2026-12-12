@@ -4,6 +4,7 @@ struct RootPaletteView: View {
     @Environment(AppCore.self) private var core
     @Environment(PaletteState.self) private var vm
     @Environment(AppIndex.self) private var appIndex
+    @Environment(AppGridStore.self) private var appGrid
     @Environment(ClipboardStore.self) private var store
     @Environment(FavoritesStore.self) private var favorites
     @Environment(VisibilityStore.self) private var visibility
@@ -47,7 +48,9 @@ struct RootPaletteView: View {
     /// Compact vs. full; the source of truth is on `AppCore`, so the two can't disagree.
     private var isCollapsed: Bool { core.paletteCoordinator.paletteIsCollapsed }
 
-    private var renderingOutset: CGFloat { isCollapsed ? Theme.Size.paletteGlassOutset : 0 }
+    private var isDetachedBar: Bool { isCollapsed || vm.mode == .applications }
+
+    private var renderingOutset: CGFloat { isDetachedBar ? Theme.Size.paletteGlassOutset : 0 }
 
     private var screen: any PaletteScreen {
         switch vm.mode {
@@ -58,6 +61,9 @@ struct RootPaletteView: View {
                 meeting: core.calendarCoordinator.cardedMeeting, now: meetingClock.now,
                 openActions: openActions, openArgumentOptions: openArgumentOptions,
                 scrollToFollow: { scroll = ScrollIntent(kind: .follow) })
+        case .applications:
+            return ApplicationsScreen(
+                appIndex: appIndex, store: appGrid, core: core, vm: vm, openActions: openActions)
         case .uninstall:
             return UninstallScreen(
                 session: uninstall, core: core, vm: vm, openActions: openActions)
@@ -334,55 +340,90 @@ struct RootPaletteView: View {
         return keyHandlers(
             stateObservers(
                 Group {
-                    if isCollapsed {
-                        Color.clear
+                    if vm.mode == .applications && !isCollapsed {
+                        VStack(spacing: Theme.Spacing.md) {
+                            header
+                                .frame(height: metrics.size.compactHeight)
+                                .overlay(alignment: .topLeading) { topDragStrip }
+                            screen.body(selection: sel, scroll: scroll)
+                                .safeAreaInset(edge: .bottom, spacing: 0) {
+                                    bottomBar(
+                                        pillLabel: screen.primaryActionTitle,
+                                        showActionGroup: showActionGroup,
+                                        formPrimaryShortcut: false,
+                                        primaryActionEnabled: screen.isPrimaryActionEnabled(at: sel),
+                                        showActions: screen.hasActions(at: sel))
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                                .background(Theme.Colors.panelScrim)
+                                .background {
+                                    Color.clear.glassEffect(.regular, in: Rectangle())
+                                }
+                                .clipShape(
+                                    RoundedRectangle(
+                                        cornerRadius: metrics.radius.panel, style: .continuous))
+                        }
+                        .background(
+                            WindowReader {
+                                hostWindow = $0
+                                installHeaderArrowHandler(in: $0)
+                            }
+                        )
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     } else {
-                        screen.body(selection: sel, scroll: scroll)
+                        Group {
+                            if isCollapsed {
+                                Color.clear
+                            } else {
+                                screen.body(selection: sel, scroll: scroll)
+                            }
+                        }
+                        .safeAreaInset(edge: .top, spacing: 0) { header }
+                        .safeAreaInset(edge: .bottom, spacing: 0) {
+                            if !isCollapsed {
+                                bottomBar(
+                                    pillLabel: screen.primaryActionTitle,
+                                    showActionGroup: showActionGroup,
+                                    formPrimaryShortcut: screen.hidesSearchField && screen.actsWithoutRows,
+                                    primaryActionEnabled: screen.isPrimaryActionEnabled(at: sel),
+                                    showActions: screen.hasActions(at: sel))
+                            }
+                        }
+                        // No title bar, so this thin top margin is the only place left to grab the panel.
+                        .overlay(alignment: .topLeading) { topDragStrip }
+                        // The menu lives in its own window; this only reports the one to hang it from.
+                        .background(
+                            WindowReader {
+                                hostWindow = $0
+                                installHeaderArrowHandler(in: $0)
+                            }
+                        )
+                        // The window's frame is the size source, so the glass and clip stay matched.
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .background(isCollapsed ? .clear : Theme.Colors.panelScrim)
+                        // Square, as rounded glass feathers its edge; the clip alone cuts a crisp corner.
+                        .background {
+                            Color.clear.glassEffect(isCollapsed ? .identity : .regular, in: Rectangle())
+                        }
+                        .overlay {
+                            Theme.Colors.dialogDimming
+                                .opacity(core.isDimmingPaletteForDialog && !isCollapsed ? 1 : 0)
+                                .allowsHitTesting(false)
+                        }
+                        .animation(
+                            .easeOut(
+                                duration: core.isDimmingPaletteForDialog
+                                    ? Theme.Duration.dialogEnter : Theme.Duration.dialogExit),
+                            value: core.isDimmingPaletteForDialog
+                        )
+                        // Also the window's shape: without it, macOS shadows the default window outline.
+                        .clipShape(
+                            RoundedRectangle(
+                                cornerRadius: isCollapsed ? 0 : metrics.radius.panel, style: .continuous
+                            )
+                            .inset(by: -renderingOutset))
                     }
-                }
-                .safeAreaInset(edge: .top, spacing: 0) { header }
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if !isCollapsed {
-                        bottomBar(
-                            pillLabel: screen.primaryActionTitle, showActionGroup: showActionGroup,
-                            formPrimaryShortcut: screen.hidesSearchField && screen.actsWithoutRows,
-                            primaryActionEnabled: screen.isPrimaryActionEnabled(at: sel),
-                            showActions: screen.hasActions(at: sel))
-                    }
-                }
-                // No title bar, so this thin top margin is the only place left to grab the panel.
-                .overlay(alignment: .topLeading) { topDragStrip }
-                // The menu lives in its own window; this only reports the one to hang it from.
-                .background(
-                    WindowReader {
-                        hostWindow = $0
-                        installHeaderArrowHandler(in: $0)
-                    }
-                )
-                // The window's frame is the size source, so the glass and clip stay matched.
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .background(isCollapsed ? .clear : Theme.Colors.panelScrim)
-                // Square, as rounded glass feathers its edge; the clip alone cuts a crisp corner.
-                .background {
-                    Color.clear.glassEffect(isCollapsed ? .identity : .regular, in: Rectangle())
-                }
-                .overlay {
-                    Theme.Colors.dialogDimming
-                        .opacity(core.isDimmingPaletteForDialog && !isCollapsed ? 1 : 0)
-                        .allowsHitTesting(false)
-                }
-                .animation(
-                    .easeOut(
-                        duration: core.isDimmingPaletteForDialog
-                            ? Theme.Duration.dialogEnter : Theme.Duration.dialogExit),
-                    value: core.isDimmingPaletteForDialog
-                )
-                // Also the window's shape: without it, macOS shadows the default window outline.
-                .clipShape(
-                    RoundedRectangle(
-                        cornerRadius: isCollapsed ? 0 : metrics.radius.panel, style: .continuous
-                    )
-                    .inset(by: -renderingOutset))),
+                }),
             selection: sel
         )
         .padding(renderingOutset)
@@ -468,6 +509,8 @@ struct RootPaletteView: View {
                 land(restoringSelection: true)
                 searchFocused = !screen.hidesSearchField
                 if vm.mode != .uninstall { uninstall.cancel() }
+                if vm.mode != .applications { appGrid.openFolderID = nil }
+                core.paletteCoordinator.syncPaletteSize()
                 // Entering with no query is the blank screen's own request for recents.
                 if vm.mode == .fileSearch {
                     fileSearch.search(vm.query, filter: vm.fileSearchFilter)
@@ -739,9 +782,10 @@ struct RootPaletteView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             // Behind the row, which a glass container would otherwise paint over.
             .background(alignment: .topLeading) {
-                if isCollapsed {
+                if isDetachedBar {
                     CompactBar(
-                        commands: compactCommands, selection: compactSelection.command,
+                        commands: compactCommands,
+                        selection: vm.mode == .applications ? .applications : compactSelection.command,
                         onRun: runCompactCommand, onSettled: { hostWindow?.invalidateShadow() })
                 }
             }
@@ -776,7 +820,11 @@ struct RootPaletteView: View {
     }
 
     private func runCompactCommand(_ command: CommandID) {
-        guard isCollapsed, vm.isVisible, compactCommands.contains(command) else { return }
+        guard isDetachedBar, vm.isVisible, compactCommands.contains(command) else { return }
+        if vm.mode == .applications && command == .applications {
+            goBack()
+            return
+        }
         withTransaction(\.disablesAnimations, true) {
             core.launcherCoordinator.runCommand(command)
         }
@@ -784,7 +832,7 @@ struct RootPaletteView: View {
 
     /// Where the compact capsule ends beside its buttons; nil while expanded.
     private var compactCapsuleWidth: CGFloat? {
-        guard isCollapsed else { return nil }
+        guard isDetachedBar else { return nil }
         return CompactBarGeometry(metrics: metrics, count: compactCommands.count)
             .capsuleWidth(revealed: true)
     }
@@ -794,10 +842,10 @@ struct RootPaletteView: View {
             // Matches the list rows and section headers' own indent below.
             headerGutter(width: metrics.spacing.md * 2)
             // Every sub-screen leaves the same way, so the slot reads the same on all of them.
-            if vm.mode != .launcher {
+            if vm.mode != .launcher && vm.mode != .applications {
                 HeaderBackButton(help: backHelp, action: goBack)
             } else {
-                Image(systemName: vm.mode.systemImage)
+                Image(systemName: vm.mode == .applications ? "magnifyingglass" : vm.mode.systemImage)
                     .font(metrics.typography.headerIcon)
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(.secondary)

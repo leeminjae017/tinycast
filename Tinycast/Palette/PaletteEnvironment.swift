@@ -18,6 +18,7 @@ extension View {
             .environment(core.settings)
             .environment(core.palette)
             .environment(core.appIndex)
+            .environment(core.appGrid)
             .environment(core.clipboardStore)
             .environment(core.favorites)
             .environment(core.visibility)
