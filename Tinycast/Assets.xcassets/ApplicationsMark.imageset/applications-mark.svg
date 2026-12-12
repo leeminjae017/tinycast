@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <path d="M10.4 4.2L17.9 17.2M13.6 4.2L6.1 17.2" stroke="#000" stroke-width="2.35" stroke-linecap="round"/>
-  <path d="M4.2 14.3H14.5" stroke="#000" stroke-width="2.35" stroke-linecap="round"/>
-  <path d="M18.3 14.3H19.8" stroke="#000" stroke-width="2.35" stroke-linecap="round"/>
-  <path d="M5.1 18.8L4.5 19.8" stroke="#000" stroke-width="2.35" stroke-linecap="round"/>
+  <!-- Right leg (continuous, over horizontal bar) -->
+  <path d="M10.44 4.5L18.5 18.9" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Left leg upper segment (stops above horizontal bar) -->
+  <path d="M13.56 4.5L8.65 13.3" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Left leg lower tail (emerges cleanly below horizontal bar, collinear) -->
+  <path d="M6.45 17.25L5.5 18.9" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Horizontal bar left segment (over left leg, stops cleanly before right leg) -->
+  <path d="M4.2 15.1H14.0" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Horizontal bar right cap (emerges cleanly after right leg) -->
+  <path d="M18.6 15.1H19.8" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
 </svg>
