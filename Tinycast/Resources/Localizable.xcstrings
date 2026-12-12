@@ -1386,7 +1386,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@이(가) 종료되지 않았습니다. 앱을 종료한 다음 다시 시도하세요."
+            "value" : "%@이(가) 종료되지 않았습니다. 앱을 종료한 다음 다시 시도하십시오."
           }
         },
         "pt" : {
@@ -18232,7 +18232,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "응답은 이 횟수 이후에 중단되며, ‘제한 없음’은 중단할 때까지 계속됩니다. API 연결, Codex 및 Claude에 적용됩니다."
+            "value" : "응답은 이 횟수 이후에 중지되며, ‘무제한’은 중지할 때까지 계속됩니다. API 연결, Codex 및 Claude에 적용됩니다."
           }
         },
         "pt" : {
@@ -24361,7 +24361,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가져오기는 동작이 텍스트에 하는 일을 절대 바꾸지 않아야 합니다."
+            "value" : "가져오기로 인해 동작이 텍스트를 처리하는 방식이 바뀌어서는 안 됩니다."
           }
         },
         "pt" : {
@@ -26570,7 +26570,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "영역"
+            "value" : "면적"
           }
         },
         "pt" : {
@@ -37388,7 +37388,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "클릭하여 로그인한 계정 숨기기"
+            "value" : "클릭하여 로그인한 계정 가리기"
           }
         },
         "pt" : {
@@ -38326,7 +38326,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "해당 앱을 닫으면 꺼집니다."
+            "value" : "해당 앱을 닫으면 보안 입력이 꺼집니다."
           }
         },
         "pt" : {
@@ -40308,7 +40308,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "컴팩트 모드 단축키"
+            "value" : "간소화 모드 단축키"
           }
         },
         "pt" : {
@@ -48507,7 +48507,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "인하됨"
+            "value" : "감소됨"
           }
         },
         "pt" : {
@@ -49862,7 +49862,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud 데이터를 삭제하겠습니까?"
+            "value" : "iCloud 데이터를 삭제하시겠습니까?"
           }
         },
         "pt" : {
@@ -50071,7 +50071,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 채팅에서 모델이 따를 역할, 어조, 형식을 설명하세요."
+            "value" : "이 채팅에서 모델이 따를 역할, 어조, 형식을 설명하십시오."
           }
         },
         "pt" : {
@@ -50854,7 +50854,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast에서 사용하려면 이 단축키가 지정된 앱이나 시스템 설정에서 비활성화하거나 변경하세요."
+            "value" : "Tinycast에서 사용하려면 이 단축키가 지정된 앱이나 시스템 설정에서 비활성화하거나 변경하십시오."
           }
         },
         "pt" : {
@@ -51436,7 +51436,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계산하거나, 단위를 변환하거나, 이전 계산 내역을 검색하세요…"
+            "value" : "계산, 단위 변환 또는 이전 계산 내역 검색…"
           }
         },
         "pt" : {
@@ -51645,7 +51645,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "완료됨"
+            "value" : "완료"
           }
         },
         "pt" : {
@@ -58596,7 +58596,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "확장 프로그램은 이 Mac에서 실행되는 서드 파티 JavaScript입니다. 실행 중인 명령은 종료할 때까지 JavaScript 엔진을 메모리에 유지하므로, 명령이 열려 있는 동안 Tinycast의 RAM 사용량이 눈에 띄게 늘어날 수 있습니다."
+            "value" : "확장 프로그램은 이 Mac에서 실행되는 타사 JavaScript입니다. 실행 중인 명령은 종료할 때까지 JavaScript 엔진을 메모리에 유지하므로, 명령이 열려 있는 동안 Tinycast의 RAM 사용량이 눈에 띄게 늘어날 수 있습니다."
           }
         },
         "pt" : {
@@ -59013,7 +59013,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기능 켬/끔, 권한, 폴더, 언어, 검색 범위 및 팔레트 위치는 각 Mac에 남습니다."
+            "value" : "기능 켬/끔, 권한, 폴더, 언어, 검색 범위 및 런처 위치는 각 Mac에 남습니다."
           }
         },
         "pt" : {
@@ -61203,7 +61203,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "강제"
+            "value" : "힘"
           }
         },
         "pt" : {
@@ -61678,7 +61678,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "4분의 1"
+            "value" : "4등분"
           }
         },
         "pt" : {
@@ -61783,7 +61783,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "빈도"
+            "value" : "주파수"
           }
         },
         "pt" : {
@@ -63297,7 +63297,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2분의 1"
+            "value" : "2등분"
           }
         },
         "pt" : {
@@ -69292,7 +69292,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "인상됨"
+            "value" : "증가됨"
           }
         },
         "pt" : {
@@ -76279,7 +76279,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "로그아웃한 후 다시 로그인하면 꺼집니다."
+            "value" : "로그아웃한 후 다시 로그인하면 보안 입력이 꺼집니다."
           }
         },
         "pt" : {
@@ -81469,7 +81469,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이동 중"
+            "value" : "이동"
           }
         },
         "pt" : {
@@ -82616,7 +82616,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast에서 요청하지 않는 전체 디스크 접근 권한이 필요합니다. 이 항목을 포함하려면 시스템 설정 › 개인정보 보호 및 보안에서 허용하십시오."
+            "value" : "전체 디스크 접근 권한이 필요하지만 Tinycast는 이 권한을 자동으로 요청하지 않습니다. 이 항목을 포함하려면 시스템 설정 › 개인정보 보호 및 보안에서 허용하십시오."
           }
         },
         "pt" : {
@@ -91621,7 +91621,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "끄면 Tinycast 자체 안내도 건너뜁니다."
+            "value" : "끄면 Tinycast 자체 프롬프트도 건너뜁니다."
           }
         },
         "pt" : {
@@ -92298,7 +92298,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Store 앱처럼 관리자만 이동할 수 있습니다. 대신 Finder에서 휴지통으로 드래그하세요."
+            "value" : "App Store 앱과 마찬가지로 관리자만 이동할 수 있습니다. 대신 Finder에서 휴지통으로 드래그하십시오."
           }
         },
         "pt" : {
@@ -99021,7 +99021,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@을(를) 눌러 Tinycast를 열거나 새 단축키를 입력하세요."
+            "value" : "%@을(를) 눌러 Tinycast를 열거나 새 단축키를 입력하십시오."
           }
         },
         "pt" : {
@@ -99177,7 +99177,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다른 단축키를 누르세요."
+            "value" : "다른 단축키를 누르십시오."
           }
         },
         "pt" : {
@@ -99229,7 +99229,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "두 번 탭하려면 다시 탭하기"
+            "value" : "두 번 누르려면 다시 누르십시오"
           }
         },
         "pt" : {
@@ -100242,7 +100242,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "4분의 1"
+            "value" : "4분할"
           }
         },
         "pt" : {
@@ -112736,7 +112736,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "룸을 검색하거나 새로운 룸의 이름을 입력하세요…"
+            "value" : "룸 검색 또는 새 룸 이름 입력…"
           }
         },
         "pt" : {
@@ -113152,7 +113152,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "윈도우를 검색하거나 추가할 앱을 입력하세요…"
+            "value" : "윈도우 검색 또는 추가할 앱 입력…"
           }
         },
         "pt" : {
@@ -114349,7 +114349,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast 자체 프롬프트 다음에 모든 메시지 앞에 전송됩니다. 두 프롬프트 모두 매 턴마다 과금됩니다."
+            "value" : "Tinycast 자체 프롬프트 뒤, 모든 메시지 앞에 전송됩니다. 두 프롬프트 모두 매 턴마다 과금됩니다."
           }
         },
         "pt" : {
@@ -117419,7 +117419,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "회의 카드 표시"
+            "value" : "미팅 카드 표시"
           }
         },
         "pt" : {
@@ -120606,7 +120606,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "상시 지침은 읽히지 않은 채 다른 Mac에 도착해서는 안 됩니다."
+            "value" : "상시 지침이 확인되지 않은 상태로 다른 Mac에 동기화되어서는 안 됩니다."
           }
         },
         "pt" : {
@@ -122978,7 +122978,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "윈도우를 전환하려면 다른 앱의 윈도우를 읽고 맨 앞으로 가져옵니다."
+            "value" : "윈도우 전환 시 다른 앱의 윈도우를 읽고 맨 앞으로 가져옵니다."
           }
         },
         "pt" : {
@@ -124230,7 +124230,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 채팅의 용도를 모델에 알려 주십시오."
+            "value" : "이 채팅의 용도를 모델에 알려주십시오."
           }
         },
         "pt" : {
@@ -124596,7 +124596,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "해당 Mac에서 다시 켤 때까지 그 Mac은 iCloud 동기화를 사용하지 않습니다. 그 Mac의 데이터는 유지됩니다."
+            "value" : "해당 Mac에서 다시 켤 때까지 iCloud 동기화가 중단됩니다. 해당 Mac의 데이터는 유지됩니다."
           }
         },
         "pt" : {
@@ -125918,7 +125918,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "애플리케이션이 더 이상 실행 중이 아닙니다."
+            "value" : "응용 프로그램이 더 이상 실행 중이 아닙니다."
           }
         },
         "pt" : {
@@ -127536,7 +127536,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac이 잠자기 상태가 되거나 잠기거나 사용자를 전환하는 동안 반환됩니다."
+            "value" : "잠자기, 화면 잠금 또는 사용자 전환 중에도 이 키는 정상적으로 작동합니다."
           }
         },
         "pt" : {
@@ -128472,7 +128472,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "제공업체에 연결할 수 없습니다."
+            "value" : "제공자에 연결할 수 없습니다."
           }
         },
         "pt" : {
@@ -128524,7 +128524,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지금은 제공업체에서 모델을 불러올 수 없습니다. 다시 시도하거나 직접 입력하십시오."
+            "value" : "지금은 제공자에서 모델을 불러올 수 없습니다. 다시 시도하거나 직접 입력하십시오."
           }
         },
         "pt" : {
@@ -128576,7 +128576,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "제공업체에서 모델을 불러올 수 없습니다. 직접 입력하십시오."
+            "value" : "제공자에서 모델을 불러올 수 없습니다. 직접 입력하십시오."
           }
         },
         "pt" : {
@@ -128628,7 +128628,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "제공업체를 일시적으로 사용할 수 없습니다(HTTP %lld)."
+            "value" : "제공자를 일시적으로 사용할 수 없습니다(HTTP %lld)."
           }
         },
         "pt" : {
@@ -128680,7 +128680,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "제공업체가 모델 또는 요청을 거부했습니다(HTTP %lld)."
+            "value" : "제공자가 모델 또는 요청을 거부했습니다(HTTP %lld)."
           }
         },
         "pt" : {
@@ -128732,7 +128732,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "제공업체가 유효하지 않은 HTTP 응답을 반환했습니다."
+            "value" : "제공자가 유효하지 않은 HTTP 응답을 반환했습니다."
           }
         },
         "pt" : {
@@ -128784,7 +128784,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "제공업체가 읽을 수 없는 모델 목록을 반환했습니다. 모델 ID를 직접 입력하십시오."
+            "value" : "제공자가 읽을 수 없는 모델 목록을 반환했습니다. 모델 ID를 직접 입력하십시오."
           }
         },
         "pt" : {
@@ -128836,7 +128836,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "제공업체가 잘못된 형식의 스트리밍 데이터를 반환했습니다."
+            "value" : "제공자가 잘못된 형식의 스트리밍 데이터를 반환했습니다."
           }
         },
         "pt" : {
@@ -128888,7 +128888,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "제공업체가 오류로 인해 응답을 중지했습니다."
+            "value" : "제공자가 오류로 인해 응답을 중지했습니다."
           }
         },
         "pt" : {
@@ -128940,7 +128940,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "제공업체의 응답 시간이 너무 깁니다."
+            "value" : "제공자의 응답 시간이 너무 깁니다."
           }
         },
         "pt" : {
@@ -131488,7 +131488,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 Mac은 다른 Mac에서 iCloud 동기화에서 제거되었습니다."
+            "value" : "다른 Mac에서 이 Mac을 iCloud 동기화에서 제거했습니다."
           }
         },
         "pt" : {
@@ -133358,7 +133358,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 회의에 링크가 없음"
+            "value" : "이 미팅에 링크가 없음"
           }
         },
         "pt" : {
@@ -133410,7 +133410,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 회의를 더 이상 사용할 수 없음"
+            "value" : "이 미팅을 더 이상 사용할 수 없음"
           }
         },
         "pt" : {
@@ -134403,7 +134403,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast %@을(를) 설치할 수 없습니다. 업데이트를 다시 확인해 보세요."
+            "value" : "Tinycast %@을(를) 설치할 수 없습니다. 업데이트를 확인하여 다시 시도하십시오."
           }
         },
         "pt" : {
@@ -134669,7 +134669,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast는 모든 폴더를 인덱싱할 수 있습니다."
+            "value" : "Tinycast는 모든 폴더의 색인을 생성할 수 있습니다."
           }
         },
         "pt" : {
@@ -136804,7 +136804,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "숨겨진 파일 보기/가리기"
+            "value" : "숨김 파일 보기/가리기"
           }
         },
         "pt" : {
@@ -138792,7 +138792,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "설정 ▸ 파일 검색에서 인덱스 재구축을 시도하십시오."
+            "value" : "설정 ▸ 파일 검색에서 ‘색인 다시 생성’을 시도하십시오."
           }
         },
         "pt" : {
@@ -139260,7 +139260,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud 동기화를 끄겠습니까?"
+            "value" : "iCloud 동기화를 끄시겠습니까?"
           }
         },
         "pt" : {
@@ -139364,7 +139364,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Intelligence를 켜거나 위에서 제공업체를 추가하십시오."
+            "value" : "Apple Intelligence를 켜거나 위에서 제공자를 추가하십시오."
           }
         },
         "pt" : {
@@ -139468,7 +139468,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud 동기화를 켜겠습니까?"
+            "value" : "iCloud 동기화를 켜시겠습니까?"
           }
         },
         "pt" : {
@@ -140167,7 +140167,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast를 열 때 사용할 단축키를 누르세요."
+            "value" : "Tinycast를 열 때 사용할 단축키를 입력하십시오."
           }
         },
         "pt" : {
@@ -140693,7 +140693,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "애플리케이션 제거"
+            "value" : "응용 프로그램 제거"
           }
         },
         "pt" : {
@@ -141687,7 +141687,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Untitled"
+            "value" : "제목 없음"
           }
         },
         "pt" : {
@@ -141843,7 +141843,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "런처에서 예정된 회의 표시"
+            "value" : "런처에서 예정된 미팅 표시"
           }
         },
         "pt" : {
@@ -142730,7 +142730,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키 하나를 %@을(를) 함께 누른 것으로 재할당합니다."
+            "value" : "키 하나로 %@을(를) 동시에 누른 효과를 냅니다."
           }
         },
         "pt" : {
@@ -142782,7 +142782,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "클립보드, 현재 날짜, 인수 등에 자리표시자를 사용하십시오."
+            "value" : "클립보드, 현재 날짜, 인수 등에 자리 표시자를 사용하십시오."
           }
         },
         "pt" : {
@@ -143594,7 +143594,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "수직 오프셋"
+            "value" : "세로 오프셋"
           }
         },
         "pt" : {
@@ -144011,7 +144011,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "듣는 중…"
+            "value" : "단축키 입력 대기 중…"
           }
         },
         "pt" : {
@@ -145001,7 +145001,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "회의 앱이 링크를 처리하지 않는 경우 적용됩니다."
+            "value" : "미팅 앱이 링크를 처리하지 않는 경우 적용됩니다."
           }
         },
         "pt" : {
@@ -149792,7 +149792,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "현재 회의 없음"
+            "value" : "현재 미팅 없음"
           }
         },
         "pt" : {
