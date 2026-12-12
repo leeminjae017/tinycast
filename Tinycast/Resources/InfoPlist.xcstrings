@@ -96,7 +96,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast는 Bluetooth 전환 동작을 실행할 때에만 Bluetooth에 접근합니다."
+            "value" : "Tinycast는 ‘Bluetooth 켜기/끄기’ 동작을 실행할 때에만 Bluetooth에 접근합니다."
           }
         },
         "pt" : {
@@ -155,7 +155,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast는 일정을 표시하고 회의에 참여할 수 있도록 이벤트에 접근합니다."
+            "value" : "Tinycast는 일정을 표시하고 미팅에 참가할 수 있도록 이벤트에 접근합니다."
           }
         },
         "pt" : {
