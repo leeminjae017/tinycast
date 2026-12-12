@@ -90,6 +90,7 @@ enum AppGridLayout {
         query: String
     ) -> AppGridSnapshot {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fuzzyQuery = FuzzyMatch.Query(trimmed)
         let appByID = Dictionary(uniqueKeysWithValues: apps.map { ($0.id, $0) })
 
         let matchingApps: [AppGridSourceItem]
@@ -97,7 +98,7 @@ enum AppGridLayout {
             matchingApps = apps
         } else {
             matchingApps = apps.filter {
-                $0.name.localizedCaseInsensitiveContains(trimmed)
+                FuzzyMatch.match(fuzzyQuery, candidate: $0.name) != nil
             }
         }
         let matchingIDs = Set(matchingApps.map(\.id))
@@ -146,7 +147,7 @@ enum AppGridLayout {
             if trimmed.isEmpty {
                 entries.append(.folder(live))
             } else {
-                let folderMatches = live.name.localizedCaseInsensitiveContains(trimmed)
+                let folderMatches = FuzzyMatch.match(fuzzyQuery, candidate: live.name) != nil
                 let matchingChildren = live.appIDs.filter { matchingIDs.contains($0) }
                 if folderMatches || !matchingChildren.isEmpty {
                     var filtered = live

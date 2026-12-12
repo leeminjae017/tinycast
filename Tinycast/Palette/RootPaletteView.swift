@@ -346,6 +346,8 @@ struct RootPaletteView: View {
                     if isCollapsed {
                         Color.clear
                     } else if detachedPanel {
+                        let panelShape = RoundedRectangle(
+                            cornerRadius: metrics.radius.panel, style: .continuous)
                         screen.body(selection: sel, scroll: scroll)
                             .safeAreaInset(edge: .bottom, spacing: 0) {
                                 bottomBar(
@@ -356,13 +358,27 @@ struct RootPaletteView: View {
                                     showActions: screen.hasActions(at: sel))
                             }
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                            .background {
+                                LinearGradient(
+                                    colors: [
+                                        Color.black.opacity(0.30),
+                                        Color.black.opacity(0.08),
+                                        Color.clear
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            }
                             .background(Theme.Colors.panelScrim)
                             .background {
-                                Color.clear.glassEffect(.regular, in: Rectangle())
+                                Color.clear.glassEffect(.regular, in: panelShape)
                             }
-                            .clipShape(
-                                RoundedRectangle(
-                                    cornerRadius: metrics.radius.panel, style: .continuous))
+                            .overlay {
+                                panelShape
+                                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                                    .allowsHitTesting(false)
+                            }
+                            .clipShape(panelShape)
                     } else {
                         screen.body(selection: sel, scroll: scroll)
                     }
