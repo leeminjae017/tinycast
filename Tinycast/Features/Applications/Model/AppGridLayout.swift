@@ -101,7 +101,6 @@ enum AppGridLayout {
                 FuzzyMatch.match(fuzzyQuery, candidate: $0.name) != nil
             }
         }
-        let matchingIDs = Set(matchingApps.map(\.id))
 
         // Top suggested/pinned row removed: pure Launchpad-style grid.
         let topRow: [AppGridTopItem] = []
