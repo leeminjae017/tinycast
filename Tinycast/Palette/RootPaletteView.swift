@@ -361,21 +361,20 @@ struct RootPaletteView: View {
                             .background {
                                 LinearGradient(
                                     colors: [
-                                        Color.black.opacity(0.30),
-                                        Color.black.opacity(0.08),
+                                        Color.black.opacity(0.16),
+                                        Color.black.opacity(0.04),
                                         Color.clear
                                     ],
                                     startPoint: .top,
                                     endPoint: .bottom
                                 )
                             }
-                            .background(Theme.Colors.panelScrim)
                             .background {
                                 Color.clear.glassEffect(.regular, in: panelShape)
                             }
                             .overlay {
                                 panelShape
-                                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                                    .strokeBorder(Color.white.opacity(0.22), lineWidth: 1)
                                     .allowsHitTesting(false)
                             }
                             .clipShape(panelShape)

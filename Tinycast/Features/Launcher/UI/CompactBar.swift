@@ -118,10 +118,18 @@ struct CompactBar: View {
 
     /// The selected button stays out of the mask, so its tint reads undimmed.
     private func scrim(geometry: CompactBarGeometry, revealed: Bool) -> some View {
-        Theme.Colors.panelScrim
-            .mask { silhouette(geometry: geometry, revealed: revealed, sparing: selection) }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        LinearGradient(
+            colors: [
+                Color.black.opacity(0.76),
+                Color.black.opacity(0.42),
+                Color.black.opacity(0.14)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .mask { silhouette(geometry: geometry, revealed: revealed, sparing: selection) }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// The capsule and its buttons as they move, less the one `sparing` names.
