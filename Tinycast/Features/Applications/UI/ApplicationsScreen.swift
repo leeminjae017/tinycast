@@ -75,6 +75,12 @@ struct ApplicationsScreen: PaletteScreen {
         }
     }
 
+    func secondary(at selection: Int) -> Bool {
+        guard let app = selectedApp(at: selection) else { return false }
+        showInFinder(app)
+        return true
+    }
+
     func perform(_ shortcut: PaletteShortcut, at selection: Int) -> Bool {
         guard shortcut == .pin, let app = selectedApp(at: selection) else { return false }
         store.togglePin(app.id)
