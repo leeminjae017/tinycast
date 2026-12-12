@@ -233,7 +233,7 @@ struct LauncherScreen: PaletteScreen {
 
     private func isCardSelected(_ selection: Int) -> Bool {
         switch row(at: selection) {
-        case .calc, .meeting, .color: return true
+        case .calc, .meeting, .color, .stock: return true
         case .entry, .file, .fallback, nil: return false
         }
     }

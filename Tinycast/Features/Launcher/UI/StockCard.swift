@@ -5,7 +5,6 @@ struct StockCard: View {
     let quote: StockQuote
     let krwRate: Double?
     let selected: Bool
-    let onTap: () -> Void
 
     private var leftBadge: String {
         if let exchange = quote.exchange, !exchange.isEmpty {
@@ -38,7 +37,7 @@ struct StockCard: View {
                 badge: leftBadge,
                 weight: .semibold)
             Image(systemName: "arrow.right")
-                .font(metrics.typography.calcArrow)
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(.tertiary)
             VStack(spacing: metrics.spacing.md) {
                 Text(quote.formattedPrice)
@@ -65,7 +64,5 @@ struct StockCard: View {
         .padding(.vertical, metrics.spacing.xl)
         .frame(maxWidth: .infinity)
         .leadCard(selected: selected)
-        .contentShape(RoundedRectangle(cornerRadius: metrics.radius.card, style: .continuous))
-        .onTapGesture(perform: onTap)
     }
 }

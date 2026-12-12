@@ -282,7 +282,7 @@ private struct LeadCardView: View {
         case .color(let color):
             ColorCard(color: color, selected: selected)
         case .stock(let quote, let krwRate):
-            StockCard(quote: quote, krwRate: krwRate, selected: selected, onTap: onActivateLeadCard)
+            StockCard(quote: quote, krwRate: krwRate, selected: selected)
         }
     }
 }
