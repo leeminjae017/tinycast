@@ -91,36 +91,14 @@ struct ApplicationsScreen: PaletteScreen {
         let snap = snapshot
         let currentTokens = snap.gridEntries.map(\.orderToken)
         if let app = selectedApp(at: selection) {
-            let pinned = store.isPinned(app.id)
-            let isSuggestedRow: Bool = {
-                if case .topApp(let top) = row(at: selection) { return !top.isPinned }
-                return false
-            }()
             var items: [PopoverMenuItem] = [
                 PopoverMenuItem(
                     title: String(localized: "Open"), systemImage: "arrow.up.forward.app"
                 ) { openApp(app) },
                 PopoverMenuItem(
                     title: String(localized: "Show in Finder"), systemImage: "folder"
-                ) { showInFinder(app) },
-                PopoverMenuItem(
-                    title: pinned ? String(localized: "Unpin") : String(localized: "Pin"),
-                    systemImage: pinned ? "pin.slash" : "pin", shortcut: "⌘."
-                ) { store.togglePin(app.id) }
+                ) { showInFinder(app) }
             ]
-            if isSuggestedRow {
-                items.append(
-                    PopoverMenuItem(
-                        title: String(localized: "Exclude from Suggested"), systemImage: "eye.slash"
-                    ) { store.excludeFromSuggested(app.id) })
-            }
-            if store.hasExcludedSuggested {
-                items.append(
-                    PopoverMenuItem(
-                        title: String(localized: "Restore Suggested Apps"),
-                        systemImage: "arrow.counterclockwise"
-                    ) { store.restoreExcludedSuggested() })
-            }
             items.append(
                 PopoverMenuItem(
                     title: String(localized: "New Folder"), systemImage: "folder.badge.plus",

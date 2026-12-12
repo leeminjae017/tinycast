@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -41,33 +42,9 @@ struct AppGridView: View {
     var body: some View {
         ZStack {
             ScrollView {
-                VStack(spacing: 0) {
-                    if !snapshot.topRow.isEmpty {
-                        LazyVGrid(columns: columns, spacing: 12) {
-                            ForEach(Array(snapshot.topRow.enumerated()), id: \.element.id) { index, item in
-                                if let app = appByID[item.appID] {
-                                    appTile(
-                                        app: app,
-                                        tileID: item.id,
-                                        isSelected: showSelectionHighlight && selection == index,
-                                        showPinBadge: item.isPinned,
-                                        isSuggestedTile: !item.isPinned,
-                                        flatIndex: index)
-                                }
-                            }
-                        }
-                        Rectangle()
-                            .fill(Color.white.opacity(0.16))
-                            .frame(height: 1)
-                            .padding(.horizontal, 4)
-                            .padding(.vertical, 12)
-                    }
-
-                    LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(Array(snapshot.gridEntries.enumerated()), id: \.element.id) { offset, entry in
-                            let flatIndex = snapshot.topRow.count + offset
-                            gridEntryView(entry, flatIndex: flatIndex)
-                        }
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(Array(snapshot.gridEntries.enumerated()), id: \.element.id) { offset, entry in
+                        gridEntryView(entry, flatIndex: offset)
                     }
                 }
                 .padding(.horizontal, 18)
@@ -75,11 +52,15 @@ struct AppGridView: View {
                 .padding(.bottom, 54)
             }
             .scrollIndicators(.automatic)
+            .contentMargins(.vertical, 14, for: .scrollIndicators)
+            .contentMargins(.trailing, 4, for: .scrollIndicators)
 
             if let folder = store.openFolder {
                 folderOverlay(folder)
+                    .zIndex(10)
             }
         }
+        .animation(.spring(response: 0.28, dampingFraction: 0.86), value: store.openFolderID)
         .onChange(of: selection) { oldValue, newValue in
             if oldValue != newValue { keyboardSelectionActive = true }
         }
@@ -216,31 +197,6 @@ struct AppGridView: View {
                 Label(String(localized: "Add to Folder…"), systemImage: "folder.badge.plus")
             }
 
-            Button {
-                store.togglePin(app.id)
-            } label: {
-                let pinned = store.isPinned(app.id)
-                Label(
-                    pinned ? String(localized: "Unpin") : String(localized: "Pin"),
-                    systemImage: pinned ? "pin.slash" : "pin")
-            }
-
-            if isSuggestedTile {
-                Button {
-                    store.excludeFromSuggested(app.id)
-                } label: {
-                    Label(String(localized: "Exclude from Suggested"), systemImage: "eye.slash")
-                }
-            }
-
-            if store.hasExcludedSuggested {
-                Button {
-                    store.restoreExcludedSuggested()
-                } label: {
-                    Label(String(localized: "Restore Suggested Apps"), systemImage: "arrow.counterclockwise")
-                }
-            }
-
             if app.primaryInstallationID == nil {
                 Divider()
                 Button(role: .destructive) {
@@ -335,6 +291,7 @@ struct AppGridView: View {
         return ZStack {
             Color.black.opacity(0.42)
                 .ignoresSafeArea()
+                .transition(.opacity)
                 .onTapGesture {
                     store.renameFolder(folder.id, to: folderNameDraft)
                     store.openFolderID = nil
@@ -342,31 +299,28 @@ struct AppGridView: View {
 
             VStack(spacing: 12) {
                 HStack(spacing: 8) {
-                    Color.clear.frame(width: 26, height: 26)
+                    Text("\(currentPage + 1) / \(pageCount)")
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .opacity(pageCount > 1 ? 1 : 0)
+                        .frame(width: 56, alignment: .leading)
 
-                    HStack(spacing: 8) {
-                        TextField(String(localized: "Folder"), text: $folderNameDraft)
-                            .textFieldStyle(.plain)
-                            .font(.system(size: 15, weight: .semibold))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 5)
-                            .frame(maxWidth: 220)
-                            .background(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .fill(Color.white.opacity(0.09))
-                            )
-                            .onSubmit {
-                                store.renameFolder(folder.id, to: folderNameDraft)
-                            }
-
-                        if pageCount > 1 {
-                            Text("\(currentPage + 1) / \(pageCount)")
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundStyle(.secondary)
+                    TextField(String(localized: "Folder"), text: $folderNameDraft)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 15, weight: .semibold))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .frame(maxWidth: 220)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(Color.white.opacity(0.09))
+                        )
+                        .onSubmit {
+                            store.renameFolder(folder.id, to: folderNameDraft)
                         }
-                    }
-                    .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity)
 
                     Button {
                         store.renameFolder(folder.id, to: folderNameDraft)
@@ -379,107 +333,67 @@ struct AppGridView: View {
                             .background(Circle().fill(Color.white.opacity(0.12)))
                     }
                     .buttonStyle(.plain)
+                    .frame(width: 56, alignment: .trailing)
                 }
 
-                HStack(spacing: 8) {
-                    if pageCount > 1 {
-                        Button {
-                            folderPage = max(0, currentPage - 1)
-                        } label: {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 12, weight: .semibold))
-                                .frame(width: 26, height: 26)
-                                .background(Circle().fill(Color.white.opacity(0.10)))
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(currentPage == 0)
-                        .opacity(currentPage == 0 ? 0.25 : 0.9)
-                    }
-
-                    LazyVGrid(
-                        columns: Array(
-                            repeating: GridItem(.flexible(minimum: 64), spacing: 6, alignment: .top),
-                            count: folderColumns),
-                        spacing: 10
-                    ) {
-                        ForEach(0..<folderPageSize, id: \.self) { slot in
-                            if slot < pageApps.count {
-                                let app = pageApps[slot]
-                                VStack(spacing: 5) {
-                                    AppIconView(app: app, pointSize: 64)
-                                        .frame(width: 64, height: 64)
-                                        .frame(width: 54, height: 54)
-                                        .shadow(color: .black.opacity(0.24), radius: 4, y: 2)
-                                    Text(app.name)
-                                        .font(.system(size: 11))
-                                        .foregroundStyle(.primary)
-                                        .lineLimit(1)
-                                        .truncationMode(.tail)
-                                        .frame(maxWidth: .infinity)
-                                }
-                                .frame(height: 78, alignment: .top)
-                                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                .onTapGesture {
+                LazyVGrid(
+                    columns: Array(
+                        repeating: GridItem(.flexible(minimum: 64), spacing: 6, alignment: .top),
+                        count: folderColumns),
+                    spacing: 10
+                ) {
+                    ForEach(0..<folderPageSize, id: \.self) { slot in
+                        if slot < pageApps.count {
+                            let app = pageApps[slot]
+                            VStack(spacing: 5) {
+                                AppIconView(app: app, pointSize: 64)
+                                    .frame(width: 64, height: 64)
+                                    .frame(width: 54, height: 54)
+                                    .shadow(color: .black.opacity(0.24), radius: 4, y: 2)
+                                Text(app.name)
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(1)
+                                    .truncationMode(.tail)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .frame(height: 78, alignment: .top)
+                            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .onTapGesture {
+                                store.openFolderID = nil
+                                onOpenApp(app)
+                            }
+                            .contextMenu {
+                                Button(String(localized: "Open")) {
                                     store.openFolderID = nil
                                     onOpenApp(app)
                                 }
-                                .contextMenu {
-                                    Button(String(localized: "Open")) {
+                                Button(String(localized: "Show in Finder")) {
+                                    store.openFolderID = nil
+                                    onShowInFinder(app)
+                                }
+                                Button(String(localized: "Remove")) {
+                                    store.removeApp(app.id, fromFolder: folder.id)
+                                }
+                                if app.primaryInstallationID == nil {
+                                    Divider()
+                                    Button(String(localized: "Uninstall Application"), role: .destructive) {
                                         store.openFolderID = nil
-                                        onOpenApp(app)
-                                    }
-                                    Button(String(localized: "Show in Finder")) {
-                                        store.openFolderID = nil
-                                        onShowInFinder(app)
-                                    }
-                                    Button(String(localized: "Remove")) {
-                                        store.removeApp(app.id, fromFolder: folder.id)
-                                    }
-                                    if app.primaryInstallationID == nil {
-                                        Divider()
-                                        Button(String(localized: "Uninstall Application"), role: .destructive) {
-                                            store.openFolderID = nil
-                                            onUninstall(app)
-                                        }
+                                        onUninstall(app)
                                     }
                                 }
-                            } else {
-                                Color.clear
-                                    .frame(height: 78)
                             }
+                        } else {
+                            Color.clear
+                                .frame(height: 78)
                         }
-                    }
-
-                    if pageCount > 1 {
-                        Button {
-                            folderPage = min(pageCount - 1, currentPage + 1)
-                        } label: {
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .semibold))
-                                .frame(width: 26, height: 26)
-                                .background(Circle().fill(Color.white.opacity(0.10)))
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(currentPage >= pageCount - 1)
-                        .opacity(currentPage >= pageCount - 1 ? 0.25 : 0.9)
                     }
                 }
+                .id(currentPage)
+                .transition(.opacity)
+                .animation(.easeOut(duration: 0.16), value: currentPage)
 
-                if pageCount > 1 {
-                    HStack(spacing: 7) {
-                        ForEach(0..<pageCount, id: \.self) { index in
-                            Button {
-                                folderPage = index
-                            } label: {
-                                Circle()
-                                    .fill(Color.white.opacity(index == currentPage ? 0.92 : 0.28))
-                                    .frame(width: index == currentPage ? 7 : 6, height: index == currentPage ? 7 : 6)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.top, 2)
-                }
+                folderPageDots(pageCount: pageCount, currentPage: currentPage)
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 16)
@@ -490,8 +404,17 @@ struct AppGridView: View {
             .background {
                 Color.clear.glassEffect(.regular, in: modalShape)
             }
+            .background {
+                FolderScrollMonitor(pageCount: pageCount) { delta in
+                    let next = min(max(folderPage + delta, 0), pageCount - 1)
+                    if next != folderPage {
+                        folderPage = next
+                    }
+                }
+            }
             .clipShape(modalShape)
             .shadow(color: .black.opacity(0.48), radius: 24, y: 12)
+            .transition(.scale(scale: 0.90).combined(with: .opacity))
         }
         .onAppear {
             folderNameDraft = folder.name
@@ -501,6 +424,39 @@ struct AppGridView: View {
             let maxPage = max(0, (newCount + folderPageSize - 1) / folderPageSize - 1)
             if folderPage > maxPage { folderPage = maxPage }
         }
+    }
+
+    private func folderPageDots(pageCount: Int, currentPage: Int) -> some View {
+        let dotStep: CGFloat = 14
+        let trackWidth = max(CGFloat(pageCount) * dotStep + 16, 40)
+        return ZStack {
+            if pageCount > 1 {
+                HStack(spacing: 8) {
+                    ForEach(0..<pageCount, id: \.self) { index in
+                        Circle()
+                            .fill(Color.white.opacity(index == currentPage ? 0.92 : 0.28))
+                            .frame(width: index == currentPage ? 7 : 6, height: index == currentPage ? 7 : 6)
+                            .animation(.easeOut(duration: 0.15), value: currentPage)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(Color.white.opacity(0.08)))
+                .frame(width: trackWidth, height: 20)
+                .contentShape(Capsule())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            let fraction = min(max(value.location.x / trackWidth, 0), 0.9999)
+                            let target = Int(fraction * CGFloat(pageCount))
+                            if target != folderPage {
+                                folderPage = target
+                            }
+                        }
+                )
+            }
+        }
+        .frame(height: 20)
     }
 
     private func tileBackground(isSelected: Bool, isHovered: Bool, isDropTarget: Bool) -> some View {
@@ -568,5 +524,87 @@ private struct AppGridDropDelegate: DropDelegate {
         }
         store.moveEntry(token: sourceToken, before: targetToken, currentTokens: currentTokens)
         return true
+    }
+}
+
+/// Captures trackpad swipes and mouse wheel scrolls while a folder modal is open to turn pages.
+private struct FolderScrollMonitor: NSViewRepresentable {
+    let pageCount: Int
+    let onTurnPage: (Int) -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(pageCount: pageCount, onTurnPage: onTurnPage)
+    }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.start()
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        context.coordinator.pageCount = pageCount
+        context.coordinator.onTurnPage = onTurnPage
+    }
+
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
+        coordinator.stop()
+    }
+
+    @MainActor
+    final class Coordinator {
+        var pageCount: Int
+        var onTurnPage: (Int) -> Void
+        private var monitor: Any?
+        private var accumulatedDelta: CGFloat = 0
+        private var lastTurnTime: TimeInterval = 0
+
+        init(pageCount: Int, onTurnPage: @escaping (Int) -> Void) {
+            self.pageCount = pageCount
+            self.onTurnPage = onTurnPage
+        }
+
+        func start() {
+            guard monitor == nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+                guard let self else { return event }
+                return self.handleScroll(event)
+            }
+        }
+
+        func stop() {
+            if let monitor {
+                NSEvent.removeMonitor(monitor)
+                self.monitor = nil
+            }
+        }
+
+        private func handleScroll(_ event: NSEvent) -> NSEvent? {
+            guard pageCount > 1 else { return nil }
+            if event.phase == .ended || event.phase == .cancelled {
+                accumulatedDelta = 0
+                return nil
+            }
+            if event.momentumPhase != [] {
+                return nil
+            }
+            let now = ProcessInfo.processInfo.systemUptime
+            guard now - lastTurnTime > 0.24 else { return nil }
+
+            let dx = event.scrollingDeltaX
+            let dy = event.scrollingDeltaY
+            let primary = abs(dx) >= abs(dy) ? dx : dy
+            let threshold: CGFloat = event.hasPreciseScrollingDeltas ? 28 : 1
+            accumulatedDelta += primary
+
+            if abs(accumulatedDelta) >= threshold {
+                // Natural horizontal swipe left (negative dx) or scroll down (negative dy) advances.
+                let step = accumulatedDelta < 0 ? 1 : -1
+                accumulatedDelta = 0
+                lastTurnTime = now
+                onTurnPage(step)
+            }
+            return nil
+        }
     }
 }

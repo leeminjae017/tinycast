@@ -103,25 +103,8 @@ enum AppGridLayout {
         }
         let matchingIDs = Set(matchingApps.map(\.id))
 
-        // First row (7 slots): pinned apps first, then highest-frecency suggested apps.
-        var pinnedTop: [AppGridTopItem] = []
-        var pinnedSet: Set<String> = []
-        for id in state.pinnedIDs where matchingIDs.contains(id) && pinnedSet.insert(id).inserted {
-            pinnedTop.append(AppGridTopItem(appID: id, isPinned: true))
-        }
-
-        let remainingSlots = max(0, columns - pinnedTop.count)
-        let excludedSet = Set(state.excludedSuggestedIDs)
-        let suggested = matchingApps
-            .filter { !pinnedSet.contains($0.id) && !excludedSet.contains($0.id) }
-            .sorted { lhs, rhs in
-                if lhs.frecency != rhs.frecency { return lhs.frecency > rhs.frecency }
-                return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
-            }
-            .prefix(remainingSlots)
-            .map { AppGridTopItem(appID: $0.id, isPinned: false) }
-
-        let topRow = pinnedTop + suggested
+        // Top suggested/pinned row removed: pure Launchpad-style grid.
+        let topRow: [AppGridTopItem] = []
 
         // Build folders containing only installed apps; hide empty folders.
         var folderByID: [String: AppGridFolder] = [:]
