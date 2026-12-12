@@ -38,7 +38,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         case .launcher: return "magnifyingglass"
-        case .applications: return "square.grid.2x2.fill"
+        case .applications: return "ApplicationsMark"
         case .clipboard: return "doc.on.doc"
         case .ai: return "sparkles"
         case .aiHistory: return "clock.arrow.circlepath"

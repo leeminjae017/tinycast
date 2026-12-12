@@ -5,6 +5,7 @@ struct AppGridView: View {
     let snapshot: AppGridSnapshot
     let appByID: [String: AppEntry]
     let store: AppGridStore
+    let query: String
     let selection: Int
     let onSelect: (Int) -> Void
     let onOpenApp: (AppEntry) -> Void
@@ -16,6 +17,11 @@ struct AppGridView: View {
     @State private var dropTargetToken: String?
     @State private var hoveredID: String?
     @State private var folderNameDraft = ""
+    @State private var keyboardSelectionActive = false
+
+    private var showSelectionHighlight: Bool {
+        keyboardSelectionActive || !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     private var columns: [GridItem] {
         Array(
@@ -38,7 +44,7 @@ struct AppGridView: View {
                                     appTile(
                                         app: app,
                                         tileID: item.id,
-                                        isSelected: selection == index,
+                                        isSelected: showSelectionHighlight && selection == index,
                                         showPinBadge: item.isPinned,
                                         flatIndex: index)
                                 }
@@ -68,6 +74,9 @@ struct AppGridView: View {
                 folderOverlay(folder)
             }
         }
+        .onChange(of: selection) { oldValue, newValue in
+            if oldValue != newValue { keyboardSelectionActive = true }
+        }
     }
 
     @ViewBuilder
@@ -80,8 +89,8 @@ struct AppGridView: View {
                 appTile(
                     app: app,
                     tileID: entry.id,
-                    isSelected: selection == flatIndex,
-                    showPinBadge: store.isPinned(app.id),
+                    isSelected: showSelectionHighlight && selection == flatIndex,
+                    showPinBadge: false,
                     flatIndex: flatIndex,
                     isDropTarget: isDropTarget
                 )
@@ -105,7 +114,7 @@ struct AppGridView: View {
         case .folder(let folder):
             folderTile(
                 folder: folder,
-                isSelected: selection == flatIndex,
+                isSelected: showSelectionHighlight && selection == flatIndex,
                 flatIndex: flatIndex,
                 isDropTarget: isDropTarget
             )
@@ -138,9 +147,9 @@ struct AppGridView: View {
     ) -> some View {
         VStack(spacing: 6) {
             ZStack(alignment: .topTrailing) {
-                AppIconView(app: app, pointSize: 52)
-                    .frame(width: 52, height: 52)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                AppIconView(app: app, pointSize: 64)
+                    .frame(width: 64, height: 64)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .shadow(color: .black.opacity(0.24), radius: 5, y: 3)
 
                 if showPinBadge {
@@ -152,14 +161,14 @@ struct AppGridView: View {
                             .font(.system(size: 8.5, weight: .semibold))
                             .foregroundStyle(Color.white.opacity(0.92))
                     }
-                    .frame(width: 18, height: 18)
+                    .frame(width: 19, height: 19)
                     .offset(x: 4, y: -4)
                     .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
                 }
             }
 
             Text(app.name)
-                .font(.system(size: 11, weight: .regular))
+                .font(.system(size: 11.5, weight: .regular))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -239,28 +248,28 @@ struct AppGridView: View {
         let tileID = AppGridEntry.folder(folder).id
         return VStack(spacing: 6) {
             LazyVGrid(
-                columns: [GridItem(.fixed(20), spacing: 3), GridItem(.fixed(20), spacing: 3)],
-                spacing: 3
+                columns: [GridItem(.fixed(25), spacing: 3.5), GridItem(.fixed(25), spacing: 3.5)],
+                spacing: 3.5
             ) {
                 ForEach(previewApps) { app in
-                    AppIconView(app: app, pointSize: 20)
-                        .frame(width: 20, height: 20)
-                        .clipShape(RoundedRectangle(cornerRadius: 4.5, style: .continuous))
+                    AppIconView(app: app, pointSize: 25)
+                        .frame(width: 25, height: 25)
+                        .clipShape(RoundedRectangle(cornerRadius: 5.5, style: .continuous))
                 }
             }
-            .frame(width: 52, height: 52)
+            .frame(width: 64, height: 64)
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(Color.white.opacity(0.14))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .stroke(Color.white.opacity(0.24), lineWidth: 1)
                     )
             )
             .shadow(color: .black.opacity(0.2), radius: 5, y: 3)
 
             Text(folder.name)
-                .font(.system(size: 11, weight: .regular))
+                .font(.system(size: 11.5, weight: .regular))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
                 .truncationMode(.tail)

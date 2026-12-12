@@ -26,6 +26,7 @@ extension View {
             .environment(core.fallbacks)
             .environment(core.calcHistory)
             .environment(core.currencyRates)
+            .environment(core.stockQuotes)
             .environment(core.emojiIndex)
             .environment(core.frequentEmoji)
             .environment(core.fileSearch)

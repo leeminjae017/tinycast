@@ -141,7 +141,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .translate: return BuiltInQuickAction.translate.symbol
         case .summarize: return BuiltInQuickAction.summarize.symbol
         case .calculatorHistory: return "plus.forwardslash.minus"
-        case .applications: return "square.grid.2x2.fill"
+        case .applications: return "ApplicationsMark"
         case .clipboardHistory: return "list.clipboard.fill"
         case .pasteSequentially: return "arrow.right.doc.on.clipboard"
         case .searchEmoji: return "face.smiling.inverse"

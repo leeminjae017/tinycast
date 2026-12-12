@@ -47,12 +47,14 @@ struct LauncherList: View {
         case calc(CalcResult)
         case meeting(MeetingEvent, now: Date)
         case color(ColorValue)
+        case stock(StockQuote, krwRate: Double?)
 
         var sectionTitle: String {
             switch self {
             case .calc: return String(localized: "Calculator")
             case .meeting: return String(localized: "Meeting")
             case .color: return String(localized: "Color")
+            case .stock: return String(localized: "Stock")
             }
         }
 
@@ -61,6 +63,7 @@ struct LauncherList: View {
             case .calc: return "calc-card"
             case .meeting: return "meeting-card"
             case .color: return "color-card"
+            case .stock: return "stock-card"
             }
         }
     }
@@ -278,6 +281,8 @@ private struct LeadCardView: View {
             MeetingCard(meeting: meeting, now: now, selected: selected)
         case .color(let color):
             ColorCard(color: color, selected: selected)
+        case .stock(let quote, let krwRate):
+            StockCard(quote: quote, krwRate: krwRate, selected: selected, onTap: onActivateLeadCard)
         }
     }
 }

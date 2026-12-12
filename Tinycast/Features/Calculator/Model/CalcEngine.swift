@@ -214,8 +214,8 @@ enum CalcEngine {
             case .value(let input, let from, let to, let output):
                 return CalcResult(
                     expression: "\(CalcFormatter.display(input)) \(from.code)",
-                    sourceBadge: from.name,
-                    targetBadge: to.name,
+                    sourceBadge: from.localizedName,
+                    targetBadge: to.localizedName,
                     payload: .money(output, code: to.code),
                     isCurrency: true)
             case .mismatch(let from, let to):

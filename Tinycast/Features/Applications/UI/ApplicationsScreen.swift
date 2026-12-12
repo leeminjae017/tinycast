@@ -180,6 +180,7 @@ struct ApplicationsScreen: PaletteScreen {
                 snapshot: snapshot,
                 appByID: appByID,
                 store: store,
+                query: vm.query,
                 selection: selection,
                 onSelect: { vm.selection = $0 },
                 onOpenApp: openApp,
