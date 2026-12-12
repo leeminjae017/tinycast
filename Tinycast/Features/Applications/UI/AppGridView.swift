@@ -146,15 +146,15 @@ struct AppGridView: View {
                 if showPinBadge {
                     ZStack {
                         Circle()
-                            .fill(Color.orange)
-                            .overlay(Circle().stroke(Color.white.opacity(0.9), lineWidth: 1.5))
+                            .fill(Color.black.opacity(0.66))
+                            .overlay(Circle().stroke(Color.white.opacity(0.28), lineWidth: 1))
                         Image(systemName: "pin.fill")
-                            .font(.system(size: 8.5, weight: .bold))
-                            .foregroundStyle(.white)
+                            .font(.system(size: 8.5, weight: .semibold))
+                            .foregroundStyle(Color.white.opacity(0.92))
                     }
                     .frame(width: 18, height: 18)
                     .offset(x: 4, y: -4)
-                    .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
+                    .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
                 }
             }
 
