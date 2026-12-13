@@ -1152,7 +1152,8 @@ struct RootPaletteView: View {
                 }
             }
         }
-        .padding(metrics.spacing.xs)
+        .padding(.horizontal, metrics.spacing.xs)
+        .frame(height: metrics.size.menuButton)
         .frosted(in: Capsule())
     }
 

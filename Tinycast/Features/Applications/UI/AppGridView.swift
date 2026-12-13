@@ -20,6 +20,7 @@ struct AppGridView: View {
     @State private var folderNameDraft = ""
     @State private var folderPage = 0
     @State private var keyboardSelectionActive = false
+    @State private var suppressNextSelectionHighlight = false
 
     private let folderColumns = 5
     private let folderRows = 3
@@ -62,7 +63,20 @@ struct AppGridView: View {
         }
         .animation(.spring(response: 0.28, dampingFraction: 0.86), value: store.openFolderID)
         .onChange(of: selection) { oldValue, newValue in
-            if oldValue != newValue { keyboardSelectionActive = true }
+            if suppressNextSelectionHighlight {
+                suppressNextSelectionHighlight = false
+            } else if oldValue != newValue {
+                keyboardSelectionActive = true
+            }
+        }
+        .onChange(of: store.openFolderID) { _, _ in
+            keyboardSelectionActive = false
+            hoveredID = nil
+        }
+        .onChange(of: query) { _, newValue in
+            if newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                keyboardSelectionActive = false
+            }
         }
     }
 
@@ -161,6 +175,8 @@ struct AppGridView: View {
             hoveredID = inside ? tileID : (hoveredID == tileID ? nil : hoveredID)
         }
         .onTapGesture {
+            suppressNextSelectionHighlight = true
+            keyboardSelectionActive = false
             onSelect(flatIndex)
             onOpenApp(app)
         }
@@ -259,6 +275,8 @@ struct AppGridView: View {
             hoveredID = inside ? tileID : (hoveredID == tileID ? nil : hoveredID)
         }
         .onTapGesture {
+            suppressNextSelectionHighlight = true
+            keyboardSelectionActive = false
             onSelect(flatIndex)
             folderNameDraft = folder.name
             store.openFolderID = folder.id
