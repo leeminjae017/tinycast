@@ -1721,14 +1721,13 @@ private struct MenuCircleButton: View {
     @Environment(\.metrics) private var metrics
 
     var body: some View {
-        let diameter = metrics.size.menuButton - 3
-        return Button(action: action) {
+        Button(action: action) {
             VStack(alignment: .leading, spacing: 3) {
                 Capsule().frame(width: 14, height: 1.5)
                 Capsule().frame(width: 8, height: 1.5)
             }
             .foregroundStyle(Theme.Colors.textSecondary)
-            .frame(width: diameter, height: diameter)
+            .frame(width: metrics.size.menuButton, height: metrics.size.menuButton)
             .background(Circle().fill(hovered ? Theme.Colors.rowHover : Color.clear))
             .contentShape(.circle)
         }
