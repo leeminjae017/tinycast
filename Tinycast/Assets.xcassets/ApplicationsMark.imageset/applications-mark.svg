@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none">
   <!-- Right leg (continuous, over horizontal bar) -->
   <path d="M10.1 2.8L19.6 20.0" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>
   <!-- Left leg upper segment (stops above horizontal bar) -->
