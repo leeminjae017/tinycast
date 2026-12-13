@@ -104,7 +104,7 @@ enum IconCache {
     // One entry per file, not per file and size: resizing must replace rows, never accumulate them.
     private static let rowCache: RowCache = {
         let cache = RowCache()
-        cache.totalCostLimit = 8 * 1024 * 1024
+        cache.totalCostLimit = 24 * 1024 * 1024
         return cache
     }()
 
@@ -234,11 +234,36 @@ enum IconCache {
     private static func rowIcon(forFile path: String, stamp: Int, size: IconSize) -> NSImage {
         if let warm = cached(forFile: path, stamp: stamp, size: size) { return warm }
         let (image, cost) = autoreleasepool { () -> (NSImage, Int) in
-            let (source, sourceCost) = downsampled(NSWorkspace.shared.icon(forFile: path))
+            let raw = NSWorkspace.shared.icon(forFile: path)
+            if size.pixels > Int(displayPixel * 2) {
+                return rasterized(raw, to: size) ?? downsampled(raw)
+            }
+            let (source, sourceCost) = downsampled(raw)
             return resized(source, to: size) ?? (source, sourceCost)
         }
         rowCache.setObject(RowImage(size: size, image: image), forKey: fileKey(path, stamp), cost: cost)
         return image
+    }
+
+    /// Rasterizes directly from `NSWorkspace` when the requested size exceeds the 96px default.
+    private static func rasterized(_ source: NSImage, to size: IconSize) -> (NSImage, Int)? {
+        let pixels = min(max(size.pixels, 1), 256)
+        guard
+            let rep = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels,
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        else { return nil }
+        rep.size = NSSize(width: size.points, height: size.points)
+        guard let context = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        context.imageInterpolation = .high
+        source.draw(in: NSRect(origin: .zero, size: rep.size))
+        NSGraphicsContext.restoreGraphicsState()
+        let image = NSImage(size: rep.size)
+        image.addRepresentation(rep)
+        return (image, rep.bytesPerRow * rep.pixelsHigh)
     }
 
     /// Redraws the 96px result rather than the file's icon: AppKit picks its rep and shadow there.

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Right leg (continuous, over horizontal bar) -->
+  <path d="M10.1 2.8L19.6 20.0" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Left leg upper segment (stops above horizontal bar) -->
+  <path d="M13.9 2.8L8.0 13.4" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Left leg lower tail (emerges cleanly below horizontal bar, collinear) -->
+  <path d="M5.55 17.8L4.4 20.0" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Horizontal bar left segment (over left leg, stops cleanly before right leg) -->
+  <path d="M2.8 15.5H14.2" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Horizontal bar right cap (emerges cleanly after right leg) -->
+  <path d="M19.5 15.5H21.2" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

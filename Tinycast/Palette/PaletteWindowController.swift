@@ -513,7 +513,8 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         guard let anchor = resolveAnchor() else { return }
         let size = metrics.size
         let height = collapsed ? size.compactHeight : size.panelHeight
-        renderingOutset = collapsed ? Theme.Size.paletteGlassOutset : 0
+        let detached = collapsed || core.palette.mode == .applications
+        renderingOutset = detached ? Theme.Size.paletteGlassOutset : 0
         let frame = PalettePlacement.frame(
             at: anchor, size: CGSize(width: size.panelWidth, height: height), outset: renderingOutset)
         panel.setFrame(frame, display: true)

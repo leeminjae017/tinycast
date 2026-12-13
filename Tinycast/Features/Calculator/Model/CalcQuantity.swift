@@ -122,7 +122,7 @@ enum CalcQuantity {
                 return currencyResult(value.amount, definition: definition, expression: expression)
             }
             return currencyResult(
-                output, definition: target, expression: expression, sourceBadge: definition.name)
+                output, definition: target, expression: expression, sourceBadge: definition.localizedName)
         }
     }
 
@@ -186,7 +186,7 @@ enum CalcQuantity {
     ) -> CalcResult {
         CalcResult(
             expression: expression,
-            sourceBadge: sourceBadge, targetBadge: definition.name,
+            sourceBadge: sourceBadge, targetBadge: definition.localizedName,
             payload: .money(amount, code: definition.code),
             isCurrency: true)
     }

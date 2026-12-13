@@ -106,10 +106,13 @@ struct CompactShortcutsSection: View {
     }
 
     private func commandLabel(_ command: CommandID) -> some View {
-        Label {
+        let isCustomAsset = NSImage(systemSymbolName: command.sfSymbol, accessibilityDescription: nil) == nil
+        let iconSize = isCustomAsset ? Theme.Size.settingsRowIcon * 0.82 : Theme.Size.settingsRowIcon
+        return Label {
             Text(command.name)
         } icon: {
-            SymbolImage(name: command.sfSymbol, size: Theme.Size.settingsRowIcon)
+            SymbolImage(name: command.sfSymbol, size: iconSize)
+                .frame(width: Theme.Size.settingsRowIcon, height: Theme.Size.settingsRowIcon)
                 .environment(\.symbolVariants, .none)
                 .foregroundStyle(.secondary)
         }

@@ -27,11 +27,30 @@ enum FuzzyMatch {
         fileprivate let text: String
         /// Folded once too: the subsequence pass needs random access on every candidate.
         fileprivate let characters: [Character]
+        fileprivate let hasHangul: Bool
+        fileprivate let isChoseongOnly: Bool
+        fileprivate let choseongCompact: String
+        fileprivate let jamo: String
+        fileprivate let qwertyJamo: String?
+        fileprivate let qwertyChoseongOnly: Bool
         var isEmpty: Bool { text.isEmpty }
 
         init(_ raw: String) {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             text = FuzzyMatch.normalized(raw)
             characters = Array(text)
+            hasHangul = HangulSearch.containsHangul(text)
+            isChoseongOnly = hasHangul && HangulSearch.isChoseongOnly(text)
+            choseongCompact = isChoseongOnly ? text.filter { !$0.isWhitespace } : ""
+            jamo = hasHangul ? HangulSearch.disassemble(text) : ""
+            // Preserve case from `raw` so Shift keys (e.g. `rPtksrl` -> `계산기`) map accurately.
+            if !hasHangul, let qJamo = HangulSearch.qwertyToJamo(trimmed) {
+                qwertyJamo = qJamo
+                qwertyChoseongOnly = HangulSearch.isChoseongOnly(qJamo)
+            } else {
+                qwertyJamo = nil
+                qwertyChoseongOnly = false
+            }
         }
     }
 
@@ -39,10 +58,16 @@ enum FuzzyMatch {
     struct Candidate: Sendable {
         let text: String
         fileprivate let length: Int
+        fileprivate let hasHangul: Bool
+        fileprivate let choseong: String
+        fileprivate let jamo: String
 
         init(_ raw: String) {
             text = FuzzyMatch.normalized(raw)
             length = text.count
+            hasHangul = HangulSearch.containsHangul(text)
+            choseong = hasHangul ? HangulSearch.choseong(text) : ""
+            jamo = hasHangul ? HangulSearch.disassemble(text) : ""
         }
     }
 
@@ -80,10 +105,65 @@ enum FuzzyMatch {
                 tier: isWordStart(c, range.lowerBound) ? .wordStart : .substring, offset: offset,
                 queryLength: query.characters.count, candidateLength: length, spread: 0)
         }
+        if candidate.hasHangul, let hangulHit = hangulMatch(query, candidate: candidate) {
+            return hangulHit
+        }
         guard let spread = subsequenceScore(query.characters, c) else { return nil }
         return Match(
             tier: .subsequence, offset: 0, queryLength: query.characters.count,
             candidateLength: length, spread: spread)
+    }
+
+    private static func hangulMatch(_ query: Query, candidate: Candidate) -> Match? {
+        let qLen = query.characters.count
+        let cLen = candidate.length
+
+        // 1. Choseong search (`ㅋㄹㄷ` -> `캘린더`, `ㄴㅇㅊㄱ` -> `나의 찾기`).
+        if query.isChoseongOnly, !query.choseongCompact.isEmpty {
+            if candidate.choseong == query.choseongCompact {
+                return Match(tier: .prefix, offset: 0, queryLength: qLen, candidateLength: cLen, spread: 0)
+            }
+            if candidate.choseong.hasPrefix(query.choseongCompact) {
+                return Match(tier: .prefix, offset: 0, queryLength: qLen, candidateLength: cLen, spread: 0)
+            }
+            if let range = candidate.choseong.range(of: query.choseongCompact) {
+                let offset = candidate.choseong.distance(from: candidate.choseong.startIndex, to: range.lowerBound)
+                return Match(tier: .wordStart, offset: offset, queryLength: qLen, candidateLength: cLen, spread: 0)
+            }
+        }
+
+        // 2. Jamo disassembly prefix/substring (`캘ㄹ` -> `캘린더`, `계ㅅ` -> `계산기`).
+        if query.hasHangul, !query.jamo.isEmpty {
+            if candidate.jamo.hasPrefix(query.jamo) {
+                return Match(tier: .prefix, offset: 0, queryLength: qLen, candidateLength: cLen, spread: 0)
+            }
+            if let range = candidate.jamo.range(of: query.jamo) {
+                let offset = candidate.jamo.distance(from: candidate.jamo.startIndex, to: range.lowerBound)
+                return Match(tier: .substring, offset: offset, queryLength: qLen, candidateLength: cLen, spread: 0)
+            }
+        }
+
+        // 3. Accidental QWERTY typing (`apah` -> `메모`, `zofflsej` -> `캘린더`, `zfe` -> `캘린더`).
+        if let qJamo = query.qwertyJamo, !qJamo.isEmpty {
+            if candidate.jamo.hasPrefix(qJamo) {
+                return Match(tier: .prefix, offset: 0, queryLength: qLen, candidateLength: cLen, spread: 0)
+            }
+            if let range = candidate.jamo.range(of: qJamo) {
+                let offset = candidate.jamo.distance(from: candidate.jamo.startIndex, to: range.lowerBound)
+                return Match(tier: .substring, offset: offset, queryLength: qLen, candidateLength: cLen, spread: 0)
+            }
+            if query.qwertyChoseongOnly {
+                let compact = qJamo.filter { !$0.isWhitespace }
+                if !compact.isEmpty, candidate.choseong.hasPrefix(compact) {
+                    return Match(tier: .prefix, offset: 0, queryLength: qLen, candidateLength: cLen, spread: 0)
+                }
+                if !compact.isEmpty, let range = candidate.choseong.range(of: compact) {
+                    let offset = candidate.choseong.distance(from: candidate.choseong.startIndex, to: range.lowerBound)
+                    return Match(tier: .wordStart, offset: offset, queryLength: qLen, candidateLength: cLen, spread: 0)
+                }
+            }
+        }
+        return nil
     }
 
     /// Score-only form, for callers that rank one field and don't band by match strength.

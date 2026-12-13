@@ -4,6 +4,10 @@ import Foundation
 struct CurrencyDef: Equatable, Sendable {
     let code: String
     let name: String
+
+    var localizedName: String {
+        Locale.current.localizedString(forCurrencyCode: code) ?? name
+    }
 }
 
 /// A rate snapshot in units per 1 `base`. `CurrencyRateStore` fetches; the engine never does.
@@ -182,6 +186,44 @@ enum CalcCurrency {
     static let satoshi = CurrencyDef(code: "SATS", name: "Satoshi")
     static let satoshisPerBitcoin = 100_000_000.0
 
+    /// Contested and colloquial Korean currency names so inputs like `100달러`, `399리라` resolve.
+    private static let koreanContested: [String: [String]] = [
+        "USD": ["달러", "불", "미국달러", "미달러"],
+        "KRW": ["원", "한국원"],
+        "EUR": ["유로"],
+        "JPY": ["엔", "엔화", "일본엔"],
+        "CNY": ["위안", "위안화", "중국위안"],
+        "TRY": ["리라", "터키리라", "튀르키예리라"],
+        "GBP": ["파운드", "영국파운드"],
+        "CHF": ["프랑", "스위스프랑"],
+        "MXN": ["페소", "멕시코페소"],
+        "PHP": ["필리핀페소"],
+        "INR": ["루피", "인도루피"],
+        "RUB": ["루블", "러시아루블"],
+        "AUD": ["호주달러"],
+        "CAD": ["캐나다달러"],
+        "HKD": ["홍콩달러"],
+        "TWD": ["대만달러"],
+        "SGD": ["싱가포르달러"],
+        "NZD": ["뉴질랜드달러"],
+        "SEK": ["크로나", "스웨덴크로나"],
+        "NOK": ["크로네", "노르웨이크로네"],
+        "DKK": ["덴마크크로네"],
+        "AED": ["디르함"],
+        "SAR": ["리얄"],
+        "THB": ["바트", "태국바트"],
+        "VND": ["동", "베트남동"],
+        "IDR": ["루피아", "인도네시아루피아"],
+        "BRL": ["헤알", "레알", "브라질헤알"],
+        "BTC": ["비트코인", "비트"],
+        "ETH": ["이더리움", "이더"],
+        "SOL": ["솔라나"],
+        "XRP": ["리플"],
+        "DOGE": ["도지", "도지코인"],
+        "USDT": ["테더"],
+        "SATS": ["사토시"]
+    ]
+
     /// Lookup by lowercased ident, generated data first so the hand-written tables above win.
     static let byName: [String: CurrencyDef] = {
         var defs: [String: CurrencyDef] = [:]
@@ -194,6 +236,22 @@ enum CalcCurrency {
             table[entry.code.lowercased()] = def
         }
         for (word, code) in CurrencyData.aliases { table[word] = defs[code] }
+        // Auto-register Korean localized names (full spaceless + unique trailing unit noun).
+        let koLocale = Locale(identifier: "ko")
+        var koUnitOwners: [String: [CurrencyDef]] = [:]
+        for entry in CurrencyData.all {
+            guard let def = defs[entry.code],
+                let koName = koLocale.localizedString(forCurrencyCode: entry.code)
+            else { continue }
+            let spaceless = koName.replacingOccurrences(of: " ", with: "")
+            if !spaceless.isEmpty { table[spaceless] = def }
+            if let lastWord = koName.split(separator: " ").last.map(String.init), lastWord != spaceless {
+                koUnitOwners[lastWord, default: []].append(def)
+            }
+        }
+        for (unit, owners) in koUnitOwners where owners.count == 1 {
+            table[unit] = owners[0]
+        }
         // After the generated nouns, so a ticker beats one: `sol` is Solana, `soles` stays PEN.
         for entry in crypto {
             let def = CurrencyDef(code: entry.code, name: entry.name)
@@ -201,6 +259,7 @@ enum CalcCurrency {
             table[entry.code.lowercased()] = def
             for word in entry.aliases { table[word] = def }
         }
+        defs[satoshi.code] = satoshi
         table[satoshi.code.lowercased()] = satoshi
         for (code, words) in contested {
             guard let def = defs[code] else { continue }
@@ -211,6 +270,10 @@ enum CalcCurrency {
             for word in words { table[word] = def }
         }
         for (code, words) in signCodes {
+            guard let def = defs[code] else { continue }
+            for word in words { table[word] = def }
+        }
+        for (code, words) in koreanContested {
             guard let def = defs[code] else { continue }
             for word in words { table[word] = def }
         }

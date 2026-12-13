@@ -44,6 +44,7 @@ struct CompactBar: View {
     let onSettled: () -> Void
     @Environment(PaletteState.self) private var palette
     @Environment(\.metrics) private var metrics
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isRevealed = false
 
@@ -117,11 +118,22 @@ struct CompactBar: View {
     }
 
     /// The selected button stays out of the mask, so its tint reads undimmed.
+    @ViewBuilder
     private func scrim(geometry: CompactBarGeometry, revealed: Bool) -> some View {
-        Theme.Colors.panelScrim
+        if colorScheme == .dark {
+            LinearGradient(
+                colors: [
+                    Color.black.opacity(0.64),
+                    Color.black.opacity(0.42),
+                    Color.black.opacity(0.24)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
             .mask { silhouette(geometry: geometry, revealed: revealed, sparing: selection) }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+        }
     }
 
     /// The capsule and its buttons as they move, less the one `sparing` names.
@@ -149,14 +161,17 @@ struct CompactBar: View {
     private func glyph(
         _ command: CommandID, at index: Int, geometry: CompactBarGeometry, revealed: Bool
     ) -> some View {
-        SymbolImage(
-            name: command.sfSymbol, size: metrics.scaled(Theme.Typography.headerIconSize),
+        let isCustomAsset = NSImage(systemSymbolName: command.sfSymbol, accessibilityDescription: nil) == nil
+        let glyphSize = metrics.scaled(Theme.Typography.headerIconSize) * (isCustomAsset ? 1.24 : 1)
+        return SymbolImage(
+            name: command.sfSymbol, size: glyphSize,
             monochrome: selection == command
         )
         .environment(\.symbolVariants, .none)
         .foregroundStyle(
             selection == command ? Theme.Colors.compactShortcutSelectedInk : Theme.Colors.textSecondary
         )
+        .opacity(isCustomAsset && selection != command ? 0.62 : 1)
         .animation(fade(index)) {
             $0.opacity(revealed ? 1 : 0).blur(radius: revealed ? 0 : BarMotion.glyphBlur)
         }

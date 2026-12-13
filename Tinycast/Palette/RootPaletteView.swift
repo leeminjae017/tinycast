@@ -4,12 +4,14 @@ struct RootPaletteView: View {
     @Environment(AppCore.self) private var core
     @Environment(PaletteState.self) private var vm
     @Environment(AppIndex.self) private var appIndex
+    @Environment(AppGridStore.self) private var appGrid
     @Environment(ClipboardStore.self) private var store
     @Environment(FavoritesStore.self) private var favorites
     @Environment(VisibilityStore.self) private var visibility
     @Environment(CalculatorHistoryStore.self) private var calcHistory
     /// Observed so the card re-evaluates when a snapshot lands or consent changes.
     @Environment(CurrencyRateStore.self) private var currencyRates
+    @Environment(StockQuoteStore.self) private var stockQuotes
     @Environment(EmojiIndex.self) private var emojiIndex
     @Environment(FrequentEmojiStore.self) private var frequentEmoji
     @Environment(FileSearchSession.self) private var fileSearch
@@ -25,6 +27,7 @@ struct RootPaletteView: View {
     @Environment(ExtensionManager.self) private var extensions
     @Environment(AppSettings.self) private var settings
     @Environment(\.metrics) private var metrics
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
     @FocusState private var searchFocused: Bool
     /// Kept apart from the search field's own focus. See docs/features/palette.md.
@@ -47,17 +50,23 @@ struct RootPaletteView: View {
     /// Compact vs. full; the source of truth is on `AppCore`, so the two can't disagree.
     private var isCollapsed: Bool { core.paletteCoordinator.paletteIsCollapsed }
 
-    private var renderingOutset: CGFloat { isCollapsed ? Theme.Size.paletteGlassOutset : 0 }
+    private var isDetachedBar: Bool { isCollapsed || vm.mode == .applications }
+
+    private var renderingOutset: CGFloat { isDetachedBar ? Theme.Size.paletteGlassOutset : 0 }
 
     private var screen: any PaletteScreen {
         switch vm.mode {
         case .launcher:
             return LauncherScreen(
                 appIndex: appIndex, favorites: favorites, visibility: visibility,
-                currencyRates: currencyRates, core: core, vm: vm, running: selectionIsRunning,
+                currencyRates: currencyRates, stockQuotes: stockQuotes, core: core, vm: vm,
+                running: selectionIsRunning,
                 meeting: core.calendarCoordinator.cardedMeeting, now: meetingClock.now,
                 openActions: openActions, openArgumentOptions: openArgumentOptions,
                 scrollToFollow: { scroll = ScrollIntent(kind: .follow) })
+        case .applications:
+            return ApplicationsScreen(
+                appIndex: appIndex, store: appGrid, core: core, vm: vm, openActions: openActions)
         case .uninstall:
             return UninstallScreen(
                 session: uninstall, core: core, vm: vm, openActions: openActions)
@@ -331,18 +340,50 @@ struct RootPaletteView: View {
             && screen.hasPrimaryAction(at: sel)
 
         // One header position, so focus survives the swap. See docs/features/palette.md.
+        let detachedPanel = vm.mode == .applications && !isCollapsed
         return keyHandlers(
             stateObservers(
                 Group {
                     if isCollapsed {
                         Color.clear
+                    } else if detachedPanel {
+                        let panelShape = RoundedRectangle(
+                            cornerRadius: metrics.radius.panel, style: .continuous)
+                        screen.body(selection: sel, scroll: scroll)
+                            .safeAreaInset(edge: .bottom, spacing: 0) {
+                                bottomBar(
+                                    pillLabel: screen.primaryActionTitle,
+                                    showActionGroup: showActionGroup,
+                                    formPrimaryShortcut: false,
+                                    primaryActionEnabled: screen.isPrimaryActionEnabled(at: sel),
+                                    showActions: screen.hasActions(at: sel))
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                            .background {
+                                if colorScheme == .dark {
+                                    LinearGradient(
+                                        colors: [
+                                            Color.black.opacity(0.36),
+                                            Color.black.opacity(0.26)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                } else {
+                                    Theme.Colors.panelScrim
+                                }
+                            }
+                            .background {
+                                Color.clear.glassEffect(.regular, in: panelShape)
+                            }
+                            .clipShape(panelShape)
                     } else {
                         screen.body(selection: sel, scroll: scroll)
                     }
                 }
-                .safeAreaInset(edge: .top, spacing: 0) { header }
+                .safeAreaInset(edge: .top, spacing: detachedPanel ? Theme.Spacing.md : 0) { header }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if !isCollapsed {
+                    if !isCollapsed && !detachedPanel {
                         bottomBar(
                             pillLabel: screen.primaryActionTitle, showActionGroup: showActionGroup,
                             formPrimaryShortcut: screen.hidesSearchField && screen.actsWithoutRows,
@@ -361,10 +402,28 @@ struct RootPaletteView: View {
                 )
                 // The window's frame is the size source, so the glass and clip stay matched.
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .background(isCollapsed ? .clear : Theme.Colors.panelScrim)
+                .background {
+                    if !isDetachedBar {
+                        ZStack(alignment: .top) {
+                            Theme.Colors.panelScrim
+                            if colorScheme == .dark {
+                                LinearGradient(
+                                    colors: [
+                                        Color.black.opacity(0.26),
+                                        Color.black.opacity(0.08),
+                                        Color.clear
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                                .frame(height: metrics.size.compactHeight + 16)
+                            }
+                        }
+                    }
+                }
                 // Square, as rounded glass feathers its edge; the clip alone cuts a crisp corner.
                 .background {
-                    Color.clear.glassEffect(isCollapsed ? .identity : .regular, in: Rectangle())
+                    Color.clear.glassEffect(isDetachedBar ? .identity : .regular, in: Rectangle())
                 }
                 .overlay {
                     Theme.Colors.dialogDimming
@@ -380,7 +439,7 @@ struct RootPaletteView: View {
                 // Also the window's shape: without it, macOS shadows the default window outline.
                 .clipShape(
                     RoundedRectangle(
-                        cornerRadius: isCollapsed ? 0 : metrics.radius.panel, style: .continuous
+                        cornerRadius: isDetachedBar ? 0 : metrics.radius.panel, style: .continuous
                     )
                     .inset(by: -renderingOutset))),
             selection: sel
@@ -437,7 +496,10 @@ struct RootPaletteView: View {
                 if vm.collapseQueryLineBreaks() { return }
                 land(restoringSelection: true)
                 if vm.mode == .fileSearch { fileSearch.search(vm.query, filter: vm.fileSearchFilter) }
-                if vm.mode == .launcher { core.fileSearchCoordinator.searchFromLauncher(vm.query) }
+                if vm.mode == .launcher {
+                    core.fileSearchCoordinator.searchFromLauncher(vm.query)
+                    stockQuotes.lookup(query: vm.query)
+                }
                 if vm.mode == .dictionary { dictionary.lookUp(vm.query) }
                 if vm.mode == .menuSearch { menuSearch.filter(vm.query) }
                 if vm.mode == .switchWindows { windowSwitch.filter(vm.query) }
@@ -468,6 +530,12 @@ struct RootPaletteView: View {
                 land(restoringSelection: true)
                 searchFocused = !screen.hidesSearchField
                 if vm.mode != .uninstall { uninstall.cancel() }
+                if vm.mode != .applications {
+                    appGrid.openFolderID = nil
+                } else {
+                    Task { await appIndex.refresh() }
+                }
+                core.paletteCoordinator.syncPaletteSize()
                 // Entering with no query is the blank screen's own request for recents.
                 if vm.mode == .fileSearch {
                     fileSearch.search(vm.query, filter: vm.fileSearchFilter)
@@ -739,9 +807,10 @@ struct RootPaletteView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             // Behind the row, which a glass container would otherwise paint over.
             .background(alignment: .topLeading) {
-                if isCollapsed {
+                if isDetachedBar {
                     CompactBar(
-                        commands: compactCommands, selection: compactSelection.command,
+                        commands: compactCommands,
+                        selection: compactSelection.command,
                         onRun: runCompactCommand, onSettled: { hostWindow?.invalidateShadow() })
                 }
             }
@@ -776,7 +845,11 @@ struct RootPaletteView: View {
     }
 
     private func runCompactCommand(_ command: CommandID) {
-        guard isCollapsed, vm.isVisible, compactCommands.contains(command) else { return }
+        guard isDetachedBar, vm.isVisible, compactCommands.contains(command) else { return }
+        if vm.mode == .applications && command == .applications {
+            goBack()
+            return
+        }
         withTransaction(\.disablesAnimations, true) {
             core.launcherCoordinator.runCommand(command)
         }
@@ -784,7 +857,7 @@ struct RootPaletteView: View {
 
     /// Where the compact capsule ends beside its buttons; nil while expanded.
     private var compactCapsuleWidth: CGFloat? {
-        guard isCollapsed else { return nil }
+        guard isDetachedBar else { return nil }
         return CompactBarGeometry(metrics: metrics, count: compactCommands.count)
             .capsuleWidth(revealed: true)
     }
@@ -794,10 +867,10 @@ struct RootPaletteView: View {
             // Matches the list rows and section headers' own indent below.
             headerGutter(width: metrics.spacing.md * 2)
             // Every sub-screen leaves the same way, so the slot reads the same on all of them.
-            if vm.mode != .launcher {
+            if vm.mode != .launcher && vm.mode != .applications {
                 HeaderBackButton(help: backHelp, action: goBack)
             } else {
-                Image(systemName: vm.mode.systemImage)
+                Image(systemName: vm.mode == .applications ? "magnifyingglass" : vm.mode.systemImage)
                     .font(metrics.typography.headerIcon)
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(.secondary)
@@ -874,12 +947,12 @@ struct RootPaletteView: View {
             }
             if isCollapsed { UpdatePill() }
             // The slack above and below, so the pill stays concentric with the capsule.
-            headerGutter(width: isCollapsed ? metrics.size.headerPadding : metrics.spacing.md * 2)
+            headerGutter(width: isDetachedBar ? metrics.size.headerPadding : metrics.spacing.md * 2)
         }
         // Identical metrics in both states, so typing can't move the search bar.
         .frame(height: metrics.size.headerHeight)
         .padding(.top, metrics.size.headerPadding)
-        .padding(.bottom, isCollapsed ? metrics.size.headerPadding : 0)
+        .padding(.bottom, isDetachedBar ? metrics.size.headerPadding : 0)
         .frame(maxWidth: .infinity)
     }
 
@@ -1079,7 +1152,8 @@ struct RootPaletteView: View {
                 }
             }
         }
-        .padding(metrics.spacing.xs)
+        .padding(.horizontal, metrics.spacing.xs)
+        .frame(height: metrics.size.menuButton)
         .frosted(in: Capsule())
     }
 

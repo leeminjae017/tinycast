@@ -9,6 +9,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case translate = "command:translate"
     case summarize = "command:summarize"
     case calculatorHistory = "command:calculator-history"
+    case applications = "command:applications"
     case clipboardHistory = "command:clipboard-history"
     case pasteSequentially = "command:paste-sequentially"
     case searchEmoji = "command:search-emoji"
@@ -52,12 +53,12 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case quit = "command:quit"
 
     static let defaultCompactBarCommands: [CommandID] = [
-        .clipboardHistory, .searchEmoji, .searchFiles, .searchQuicklinks
+        .applications, .clipboardHistory, .searchEmoji, .searchFiles
     ]
 
     static let compactBarOptions: [CommandID] =
         defaultCompactBarCommands + [
-            .searchSnippets, .showNotes, .mySchedule, .quickAI
+            .searchQuicklinks, .searchSnippets, .showNotes, .mySchedule, .quickAI
         ]
 
     static let compactBarLimit = 4
@@ -86,6 +87,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .translate: return BuiltInQuickAction.translate.titleResource
         case .summarize: return BuiltInQuickAction.summarize.titleResource
         case .calculatorHistory: return "Calculator History"
+        case .applications: return "Applications"
         case .clipboardHistory: return "Clipboard History"
         case .pasteSequentially: return "Paste Sequentially"
         case .searchEmoji: return "Search Emoji & Symbols"
@@ -139,6 +141,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .translate: return BuiltInQuickAction.translate.symbol
         case .summarize: return BuiltInQuickAction.summarize.symbol
         case .calculatorHistory: return "plus.forwardslash.minus"
+        case .applications: return "ApplicationsMark"
         case .clipboardHistory: return "list.clipboard.fill"
         case .pasteSequentially: return "arrow.right.doc.on.clipboard"
         case .searchEmoji: return "face.smiling.inverse"
@@ -187,8 +190,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
             return .indigo
         case .calculatorHistory, .checkForUpdates: return .green
         case .searchEmoji: return .orange
-        case .searchFiles, .openInBrowser, .createQuicklink, .searchQuicklinks, .importQuicklinks,
-            .exportQuicklinks:
+        case .searchFiles, .applications, .openInBrowser, .createQuicklink, .searchQuicklinks,
+            .importQuicklinks, .exportQuicklinks:
             return .blue
         case .searchMenuItems, .switchWindows, .switchWindowsBackwards, .runShellCommand,
             .createCustomCommand, .searchCustomCommands:

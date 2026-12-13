@@ -20,6 +20,8 @@ struct LauncherScreen: PaletteScreen {
     private let results: [AppEntry]
     private let calc: CalcResult?
     private let color: ColorValue?
+    private let stock: StockQuote?
+    private let stockKRWRate: Double?
     /// Only the empty query pins favorites — a category shows its sections without one of its own.
     private let pinsFavorites: Bool
     private let pinnedFavorites: [FavoritesStore.Item]
@@ -36,7 +38,8 @@ struct LauncherScreen: PaletteScreen {
 
     init(
         appIndex: AppIndex, favorites: FavoritesStore, visibility: VisibilityStore,
-        currencyRates: CurrencyRateStore, core: AppCore, vm: PaletteState, running: Bool,
+        currencyRates: CurrencyRateStore, stockQuotes: StockQuoteStore, core: AppCore, vm: PaletteState,
+        running: Bool,
         meeting: MeetingEvent?, now: Date,
         openActions: @escaping () -> Void, openArgumentOptions: @escaping (String) -> Void,
         scrollToFollow: @escaping () -> Void
@@ -74,6 +77,8 @@ struct LauncherScreen: PaletteScreen {
             ? CalcMemo.evaluate(vm.query, rates: currencyRates.rates, format: core.calcNumberFormat) : nil
         // After the calculator: `#FF5733` is never arithmetic, so the two can't both answer.
         let color = calc == nil && pinned == nil ? ColorValue.parse(vm.query) : nil
+        let stock = calc == nil && color == nil && pinned == nil ? stockQuotes.quote(for: vm.query) : nil
+        let stockKRWRate = stock.flatMap { currencyRates.rates?.convert(1, from: $0.currency, to: "KRW") }
         let files = pinned == nil ? core.fileSearchCoordinator.launcherFiles(for: vm.query) : []
         let fallbacks = core.fallbackCoordinator.entries(for: vm.query)
         let pinsFavorites = vm.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -92,6 +97,8 @@ struct LauncherScreen: PaletteScreen {
         self.files = files
         self.fallbacks = fallbacks
         self.color = color
+        self.stock = stock
+        self.stockKRWRate = stockKRWRate
         self.pinsFavorites = pinsFavorites
         self.pinnedFavorites = pinnedFavorites
         self.meetingCount = pinsFavorites ? ordered.meetingCount : 0
@@ -101,6 +108,8 @@ struct LauncherScreen: PaletteScreen {
             self.rows = [.calc(calc)] + entries
         } else if let color {
             self.rows = [.color(color)] + entries
+        } else if let stock {
+            self.rows = [.stock(stock)] + entries
         } else if let meeting {
             self.rows = [.meeting(meeting)] + entries
         } else {
@@ -113,6 +122,7 @@ struct LauncherScreen: PaletteScreen {
         case calc(CalcResult)
         case meeting(MeetingEvent)
         case color(ColorValue)
+        case stock(StockQuote)
         case entry(AppEntry)
         /// Prefixed, because an application's entry id is the same bundle path a file hit carries.
         case file(FileSearchResult)
@@ -140,6 +150,7 @@ struct LauncherScreen: PaletteScreen {
             case .calc: return "calc-card"
             case .meeting: return "meeting-card"
             case .color: return "color-card"
+            case .stock: return "stock-card"
             case .entry(let app): return app.id
             case .file(let result): return "file-" + result.id
             case .fallback(let fallback, _): return "fallback-" + fallback.id
@@ -157,6 +168,7 @@ struct LauncherScreen: PaletteScreen {
         switch row(at: clampedSelection) {
         case .calc: return String(localized: "Copy Answer")
         case .color: return String(localized: "Copy Color")
+        case .stock: return String(localized: "Copy Price")
         case .meeting(let meeting):
             return meeting.link == nil
                 ? String(localized: "Open in Calendar") : String(localized: "Join Meeting")
@@ -221,7 +233,7 @@ struct LauncherScreen: PaletteScreen {
 
     private func isCardSelected(_ selection: Int) -> Bool {
         switch row(at: selection) {
-        case .calc, .meeting, .color: return true
+        case .calc, .meeting, .color, .stock: return true
         case .entry, .file, .fallback, nil: return false
         }
     }
@@ -229,6 +241,7 @@ struct LauncherScreen: PaletteScreen {
     private var leadCard: LauncherList.LeadCard? {
         if let calc { return .calc(calc) }
         if let color { return .color(color) }
+        if let stock { return .stock(stock, krwRate: stockKRWRate) }
         return meeting.map { .meeting($0, now: now) }
     }
 
@@ -244,6 +257,17 @@ struct LauncherScreen: PaletteScreen {
             return result.isActionable ? CalcActionsMenu.content(result: result, core: core) : nil
         case .color(let color):
             return ColorActionsMenu.content(color: color, core: core)
+        case .stock(let quote):
+            return PopoverMenuContent(
+                header: quote.name,
+                items: [
+                    PopoverMenuItem(
+                        title: String(localized: "Copy Price"), systemImage: "doc.on.doc"
+                    ) { copyStockPrice(quote) },
+                    PopoverMenuItem(
+                        title: String(localized: "Open in Browser"), systemImage: "globe", shortcut: "⌘↵"
+                    ) { openStockInBrowser(quote) }
+                ])
         case .meeting(let meeting):
             return MeetingActionsMenu.content(meeting: meeting, core: core)
         case .entry(let app):
@@ -274,6 +298,8 @@ struct LauncherScreen: PaletteScreen {
         case .calc(let result): core.calculatorCoordinator.copyCalculatorResult(result)
         case .color(let color):
             core.clipboardCoordinator.copyColor(color, as: ColorFormat.primary(for: color))
+        case .stock(let quote):
+            copyStockPrice(quote)
         case .meeting(let meeting): core.calendarCoordinator.activateMeeting(id: meeting.id)
         case .entry(let app):
             core.launcherCoordinator.launch(
@@ -303,6 +329,10 @@ struct LauncherScreen: PaletteScreen {
         if case .calc(let result) = row(at: selection) {
             return core.calculatorCoordinator.putAnswerInSearchBar(result)
         }
+        if case .stock(let quote) = row(at: selection) {
+            openStockInBrowser(quote)
+            return true
+        }
         if let file = file(at: selection) {
             core.fileSearchCoordinator.showInFinder(file)
             return true
@@ -310,6 +340,20 @@ struct LauncherScreen: PaletteScreen {
         guard let app = entry(at: selection), app.canRevealInFinder else { return false }
         core.launcherCoordinator.showInFinder(app)
         return true
+    }
+
+    private func copyStockPrice(_ quote: StockQuote) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(quote.copyText, forType: .string)
+        core.paletteCoordinator.hidePalette()
+        core.showMessage(String(localized: "Copied \(quote.formattedPrice)"), tone: .neutral)
+    }
+
+    private func openStockInBrowser(_ quote: StockQuote) {
+        guard let url = quote.yahooURL else { return }
+        core.paletteCoordinator.hidePalette(restoreFocus: false)
+        AppLauncher.open(url)
     }
 
     private func runningApplication(at selection: Int) -> AppEntry? {

@@ -101,10 +101,10 @@ final class PaletteCoordinator {
         if palette.mode == .fileSearch { fileSearch.search(palette.query) }
         if palette.mode == .menuSearch { menuSearch.filter(palette.query) }
         if palette.mode == .switchWindows { windowSwitch.filter(palette.query) }
-        // Re-scan on open so an app uninstalled since the last scan drops out of the launcher.
-        if palette.mode == .launcher {
+        // Re-scan on open so an app installed/uninstalled since the last scan reflects immediately.
+        if palette.mode == .launcher || palette.mode == .applications {
             Task { await appIndex.refresh() }
-            onLauncherShown?()
+            if palette.mode == .launcher { onLauncherShown?() }
         }
     }
 
