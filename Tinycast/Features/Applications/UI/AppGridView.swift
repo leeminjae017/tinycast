@@ -508,7 +508,8 @@ struct AppGridView: View {
                 .clipShape(modalShape)
                 .shadow(color: .black.opacity(0.46), radius: 26, y: 14)
             }
-            .padding(.vertical, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 28)
             .transition(.scale(scale: 0.90).combined(with: .opacity))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
