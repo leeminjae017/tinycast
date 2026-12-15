@@ -123,9 +123,9 @@ struct CompactBar: View {
         if colorScheme == .dark {
             LinearGradient(
                 colors: [
-                    Color.black.opacity(0.64),
-                    Color.black.opacity(0.42),
-                    Color.black.opacity(0.24)
+                    Color.black.opacity(0.88),
+                    Color.black.opacity(0.54),
+                    Color.black.opacity(0.18)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
