@@ -90,6 +90,12 @@ final class AppGridStore {
         persist()
     }
 
+    func moveAppInFolder(folderID: String, appID: String, before targetAppID: String) {
+        AppGridLayout.moveAppInFolder(
+            folderID: folderID, appID: appID, before: targetAppID, in: &state)
+        persist()
+    }
+
     func resetOrder() {
         AppGridLayout.resetOrder(in: &state)
         persist()
