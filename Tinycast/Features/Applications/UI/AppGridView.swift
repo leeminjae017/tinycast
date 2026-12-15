@@ -324,7 +324,7 @@ struct AppGridView: View {
         let startIndex = currentPage * folderPageSize
         let pageApps = Array(folderApps.dropFirst(startIndex).prefix(folderPageSize))
         let modalShape = RoundedRectangle(cornerRadius: 28, style: .continuous)
-        let cardWidth: CGFloat = 540
+        let cardWidth: CGFloat = 580
 
         return ZStack {
             Color.black.opacity(0.28)
@@ -335,7 +335,7 @@ struct AppGridView: View {
                     store.openFolderID = nil
                 }
 
-            VStack(spacing: 12) {
+            VStack(spacing: 14) {
                 // Floating Launchpad-style title above the glass card (no permanent gray box, no 1/2 badge).
                 ZStack {
                     TextField(String(localized: "Folder"), text: $folderNameDraft)
@@ -386,12 +386,12 @@ struct AppGridView: View {
                 }
                 .frame(width: cardWidth)
 
-                VStack(spacing: 10) {
+                VStack(spacing: 12) {
                     LazyVGrid(
                         columns: Array(
-                            repeating: GridItem(.flexible(minimum: 64), spacing: 10, alignment: .top),
+                            repeating: GridItem(.flexible(minimum: 68), spacing: 16, alignment: .top),
                             count: folderColumns),
-                        spacing: 10
+                        spacing: 12
                     ) {
                         ForEach(0..<folderPageSize, id: \.self) { slot in
                             if slot < pageApps.count {
@@ -490,8 +490,8 @@ struct AppGridView: View {
 
                     folderPageDots(pageCount: pageCount, currentPage: currentPage)
                 }
-                .padding(.horizontal, 26)
-                .padding(.top, 20)
+                .padding(.horizontal, 28)
+                .padding(.top, 22)
                 .padding(.bottom, 14)
                 .frame(width: cardWidth)
                 .background {

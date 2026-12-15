@@ -351,13 +351,17 @@ struct RootPaletteView: View {
                             cornerRadius: metrics.radius.panel, style: .continuous)
                         screen.body(selection: sel, scroll: scroll)
                             .safeAreaInset(edge: .bottom, spacing: 0) {
-                                bottomBar(
-                                    pillLabel: screen.primaryActionTitle,
-                                    showActionGroup: showActionGroup,
-                                    formPrimaryShortcut: false,
-                                    primaryActionEnabled: screen.isPrimaryActionEnabled(at: sel),
-                                    showActions: screen.hasActions(at: sel))
+                                if appGrid.openFolderID == nil {
+                                    bottomBar(
+                                        pillLabel: screen.primaryActionTitle,
+                                        showActionGroup: showActionGroup,
+                                        formPrimaryShortcut: false,
+                                        primaryActionEnabled: screen.isPrimaryActionEnabled(at: sel),
+                                        showActions: screen.hasActions(at: sel))
+                                        .transition(.opacity)
+                                }
                             }
+                            .animation(.easeOut(duration: 0.2), value: appGrid.openFolderID == nil)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                             .background {
                                 if colorScheme == .dark {
