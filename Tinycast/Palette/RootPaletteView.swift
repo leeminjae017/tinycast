@@ -367,8 +367,8 @@ struct RootPaletteView: View {
                                 if colorScheme == .dark {
                                     LinearGradient(
                                         colors: [
-                                            Color.black.opacity(0.36),
-                                            Color.black.opacity(0.26)
+                                            Color.black.opacity(0.54),
+                                            Color.black.opacity(0.46)
                                         ],
                                         startPoint: .top,
                                         endPoint: .bottom
