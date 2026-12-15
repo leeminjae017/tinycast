@@ -328,7 +328,7 @@ struct AppGridView: View {
 
         return ZStack {
             Color.black.opacity(0.28)
-                .ignoresSafeArea()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .transition(.opacity)
                 .onTapGesture {
                     store.renameFolder(folder.id, to: folderNameDraft)
@@ -511,7 +511,7 @@ struct AppGridView: View {
             .padding(.vertical, 16)
             .transition(.scale(scale: 0.90).combined(with: .opacity))
         }
-        .ignoresSafeArea()
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         .onAppear {
             folderNameDraft = folder.name
             folderPage = 0
