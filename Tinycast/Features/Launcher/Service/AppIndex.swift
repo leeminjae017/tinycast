@@ -130,6 +130,16 @@ struct AppEntry: Identifiable, Hashable, Sendable {
     var keywords: [String] = []
     /// Moves when the bundle's icon changes on disk, retiring the cached bitmap. Applications only.
     var iconStamp: Int = 0
+    var installing = false
+
+    // iOS apps on macOS can have a normal .app wrapper during installation.
+    nonisolated static func isInstallPlaceholder(_ url: URL) -> Bool {
+        func marked(_ path: String) -> Bool {
+            getxattr(path, "com.apple.installd.placeholder", nil, 0, 0, 0) >= 0
+        }
+        return marked(url.path) || marked(url.appendingPathComponent("WrappedBundle").path)
+    }
+
     /// Set by the feature that produced the entry when its glyph isn't derivable from `kind`.
     var iconOverride: EntryIcon?
     /// What this entry comes from — an extension's title. Labels the row; ranks as a subtitle.
@@ -646,6 +656,7 @@ final class AppIndex {
                     keywords: declared.map { [$0] } ?? [], iconStamp: FileIconStamp.value(for: url),
                     installedAt: try? url.resourceValues(forKeys: [.addedToDirectoryDateKey])
                         .addedToDirectoryDate)
+                entry.installing = AppEntry.isInstallPlaceholder(url)
                 entry.addAlternateTitle(fileName)
                 if let bundleID {
                     if let first = indexByBundleID[bundleID] {

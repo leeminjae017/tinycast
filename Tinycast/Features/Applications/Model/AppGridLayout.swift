@@ -286,6 +286,20 @@ enum AppGridLayout {
         state.folders[index].name = trimmed
     }
 
+    static func moveAppInFolder(
+        folderID: String, appID: String, before targetAppID: String,
+        in state: inout AppGridPersistedState
+    ) {
+        guard appID != targetAppID,
+            let index = state.folders.firstIndex(where: { $0.id == folderID }),
+            let fromIndex = state.folders[index].appIDs.firstIndex(of: appID),
+            let toIndex = state.folders[index].appIDs.firstIndex(of: targetAppID)
+        else { return }
+        state.folders[index].appIDs.remove(at: fromIndex)
+        let insertion = fromIndex < toIndex ? toIndex - 1 : toIndex
+        state.folders[index].appIDs.insert(appID, at: insertion)
+    }
+
     static func resetOrder(in state: inout AppGridPersistedState) {
         state.customOrder = nil
     }
