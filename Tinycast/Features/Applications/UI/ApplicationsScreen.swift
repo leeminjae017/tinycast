@@ -187,6 +187,7 @@ struct ApplicationsScreen: PaletteScreen {
     }
 
     private func openApp(_ app: AppEntry) {
+        guard !app.installing else { return }
         core.launcherCoordinator.launch(app, searchQuery: vm.query.isEmpty ? nil : vm.query)
     }
 

@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import Synchronization
 import UniformTypeIdentifiers
 
 struct AppGridView: View {
@@ -158,7 +159,7 @@ struct AppGridView: View {
         isDropTarget: Bool = false
     ) -> some View {
         VStack(spacing: 6) {
-            AppIconView(app: app, pointSize: 78)
+            GridAppIcon(app: app, pointSize: 78)
                 .frame(width: 78, height: 78)
                 .frame(width: 62, height: 62)
                 .shadow(color: .black.opacity(0.26), radius: 5, y: 3)
@@ -196,6 +197,7 @@ struct AppGridView: View {
             } label: {
                 Label(String(localized: "Open"), systemImage: "arrow.up.forward.app")
             }
+            .disabled(app.installing)
 
             Button {
                 onShowInFinder(app)
@@ -249,7 +251,7 @@ struct AppGridView: View {
             ) {
                 ForEach(0..<4, id: \.self) { slot in
                     if slot < previewApps.count {
-                        AppIconView(app: previewApps[slot], pointSize: 28)
+                        GridAppIcon(app: previewApps[slot], pointSize: 28)
                             .frame(width: 28, height: 28)
                             .frame(width: 22, height: 22)
                     } else {
@@ -400,7 +402,7 @@ struct AppGridView: View {
                                 let isDropTarget =
                                     dropTargetFolderAppID == app.id && draggedFolderAppID != app.id
                                 VStack(spacing: 5) {
-                                    AppIconView(app: app, pointSize: 70)
+                                    GridAppIcon(app: app, pointSize: 70)
                                         .frame(width: 70, height: 70)
                                         .frame(width: 56, height: 56)
                                         .shadow(color: .black.opacity(0.26), radius: 4, y: 2)
@@ -435,6 +437,7 @@ struct AppGridView: View {
                                         inside ? app.id : (hoveredFolderAppID == app.id ? nil : hoveredFolderAppID)
                                 }
                                 .onTapGesture {
+                                    guard !app.installing else { return }
                                     store.openFolderID = nil
                                     onOpenApp(app)
                                 }
@@ -457,6 +460,7 @@ struct AppGridView: View {
                                         store.openFolderID = nil
                                         onOpenApp(app)
                                     }
+                                    .disabled(app.installing)
                                     Button(String(localized: "Show in Finder")) {
                                         store.openFolderID = nil
                                         onShowInFinder(app)
@@ -737,6 +741,73 @@ private struct FolderScrollMonitor: NSViewRepresentable {
                 onTurnPage(step)
             }
             return nil
+        }
+    }
+}
+
+private struct GridAppIcon: View {
+    let app: AppEntry
+    let pointSize: CGFloat
+
+    var body: some View {
+        AppIconView(app: app, pointSize: pointSize)
+            .brightness(app.installing ? -0.35 : 0)
+            .overlay {
+                if app.installing {
+                    InstallIndicator(url: app.url, diameter: max(12, pointSize * 0.32))
+                        .id(app.url)
+                }
+            }
+    }
+}
+
+private struct InstallIndicator: View {
+    @Environment(AppIndex.self) private var index
+    let url: URL
+    let diameter: CGFloat
+    @State private var fraction: Double?
+
+    var body: some View {
+        ZStack {
+            let ink = Color.white
+            Circle().strokeBorder(ink, lineWidth: max(1, diameter / 14))
+            if let fraction {
+                // A half-radius inset makes the stroke reach the center of the disk.
+                Circle().inset(by: diameter / 4)
+                    .trim(from: 0, to: fraction)
+                    .stroke(ink, lineWidth: diameter / 2)
+                    .rotationEffect(.degrees(-90))
+            } else {
+                ProgressView().tint(.white).controlSize(.mini).scaleEffect(min(1, diameter / 16))
+            }
+        }
+        .frame(width: diameter, height: diameter)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Downloading"))
+        .accessibilityValue(Text(fraction?.formatted(.percent.precision(.fractionLength(0))) ?? ""))
+        .task { await monitor() }
+    }
+
+    private func monitor() async {
+        let latest = Mutex<Progress?>(nil)
+        let token = Progress.addSubscriber(forFileURL: url) { progress in
+            latest.withLock { $0 = progress }
+            return {
+                latest.withLock { if $0 === progress { $0 = nil } }
+            }
+        }
+        defer { Progress.removeSubscriber(token) }
+        while !Task.isCancelled {
+            if !AppEntry.isInstallPlaceholder(url) {
+                await index.refresh()
+                return
+            }
+            if let current = latest.withLock({ $0 }), !current.isIndeterminate {
+                fraction = min(1, max(0, current.fractionCompleted))
+            } else {
+                fraction = nil
+            }
+            try? await Task.sleep(for: .seconds(1))
         }
     }
 }
